@@ -24,14 +24,6 @@ public class RocketStage {
         return name;
     }
 
-    public double getDryMass() {
-        return dryMass;
-    }
-
-    public double getInitialFuelMass() {
-        return initialFuelMass;
-    }
-
     public double getThrust() {
         return thrust;
     }

@@ -34,7 +34,6 @@ public class PhysicsModel {
         double dt = parameters.getTimeStep();
         double mass = rocket.getTotalMass();
         double thrust = active.hasFuel() ? active.getThrust() : 0;
-        double weight = mass * parameters.getGravity();
         double acceleration = RocketNative.acceleration(thrust, mass, parameters.getGravity());
         if (rocket.getAltitude() <= 0 && acceleration < 0) {
             acceleration = 0;

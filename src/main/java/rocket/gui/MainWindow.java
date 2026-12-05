@@ -44,7 +44,6 @@ public class MainWindow extends JFrame implements SimulationListener {
     private static final Color PANEL = new Color(28, 37, 56);
     private static final Color PANEL_2 = new Color(34, 45, 68);
     private static final Color ACCENT = new Color(76, 175, 255);
-    private static final Color ACCENT_2 = new Color(255, 140, 66);
     private static final Color TEXT = new Color(235, 240, 248);
     private static final Color MUTED = new Color(160, 175, 196);
 

@@ -41,10 +41,6 @@ public class SimulationParameters {
         return maxTime;
     }
 
-    public double getSpecificImpulse() {
-        return specificImpulse;
-    }
-
     /**
      * Расход топлива (кг/с) = тяга (Н) / удельная тяга (Н на 1 кг/с).
      */

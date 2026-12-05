@@ -6,10 +6,11 @@ import javax.swing.BorderFactory;
 import javax.swing.DefaultListModel;
 import javax.swing.JList;
 import javax.swing.JPanel;
-import javax.swing.JScrollPane;
-import javax.swing.border.Border;
-import javax.swing.border.CompoundBorder;
 import javax.swing.border.TitledBorder;
+import javax.swing.border.CompoundBorder;
+import javax.swing.JComponent;
+import javax.swing.border.Border;
+import javax.swing.JScrollPane;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Font;
@@ -52,9 +53,9 @@ public class EventsPanel extends JPanel {
         model.clear();
     }
 
-    private static void styleTitledBorder(javax.swing.JComponent c, java.awt.Color color, java.awt.Font font) {
-        javax.swing.border.Border b = c.getBorder();
-        if (b instanceof javax.swing.border.TitledBorder tb) {
+    private static void styleTitledBorder(JComponent c, Color color, Font font) {
+        Border b = c.getBorder();
+        if (b instanceof TitledBorder tb) {
             tb.setTitleColor(color);
             tb.setTitleFont(font);
             return;

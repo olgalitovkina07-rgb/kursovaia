@@ -1,7 +1,6 @@
 package rocket.model;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 
 public class Rocket {
@@ -31,10 +30,6 @@ public class Rocket {
         acceleration = 0;
         activeStageIndex = 0;
         finished = false;
-    }
-
-    public List<RocketStage> getStages() {
-        return Collections.unmodifiableList(stages);
     }
 
     public RocketStage getActiveStage() {
@@ -71,7 +66,6 @@ public class Rocket {
     public double getTime() { return time; }
     public double getAltitude() { return altitude; }
     public double getVelocity() { return velocity; }
-    public double getAcceleration() { return acceleration; }
     public boolean isFinished() { return finished; }
 
     public void setTime(double time) { this.time = time; }

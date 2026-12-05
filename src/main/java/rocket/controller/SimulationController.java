@@ -7,6 +7,7 @@ import rocket.model.SimulationParameters;
 import rocket.physics.PhysicsModel;
 
 import javax.swing.SwingUtilities;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -29,22 +30,6 @@ public class SimulationController {
 
     public void addListener(SimulationListener listener) {
         listeners.add(listener);
-    }
-
-    public void removeListener(SimulationListener listener) {
-        listeners.remove(listener);
-    }
-
-    public synchronized void initialize(Rocket rocket, SimulationParameters parameters) {
-        stopRequested = true;
-        running.set(false);
-        paused.set(false);
-        this.parameters = parameters;
-        this.physicsModel = new PhysicsModel(rocket, parameters);
-        RocketState initial = physicsModel.snapshot("Готово к запуску");
-        latestState.set(initial);
-        notifyMessage("Модель инициализирована");
-        notifyState(initial);
     }
 
     public synchronized void start() {
@@ -80,10 +65,6 @@ public class SimulationController {
 
     public void setTimeScale(double timeScale) {
         this.timeScale = Math.max(0.1, Math.min(500.0, timeScale));
-    }
-
-    public double getTimeScale() {
-        return timeScale;
     }
 
     public synchronized void reset(Rocket rocket, SimulationParameters parameters) {
@@ -126,7 +107,7 @@ public class SimulationController {
                 }
 
                 RocketState state = null;
-                List<StageSeparationEvent> eventsToNotify = new java.util.ArrayList<>();
+                List<StageSeparationEvent> eventsToNotify = new ArrayList<>();
                 boolean finishedNow = false;
                 synchronized (this) {
                     if (physicsModel == null || physicsModel.getRocket().isFinished()) {
@@ -170,14 +151,6 @@ public class SimulationController {
 
     public RocketState getLatestState() {
         return latestState.get();
-    }
-
-    public boolean isRunning() {
-        return running.get();
-    }
-
-    public boolean isPaused() {
-        return paused.get();
     }
 
     private void notifyState(RocketState state) {

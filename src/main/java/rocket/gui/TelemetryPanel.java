@@ -5,9 +5,13 @@ import rocket.model.RocketState;
 import javax.swing.BorderFactory;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
-import java.awt.Color;
-import java.awt.Font;
+import javax.swing.border.TitledBorder;
+import javax.swing.border.CompoundBorder;
+import javax.swing.JComponent;
+import javax.swing.border.Border;
 import java.awt.GridLayout;
+import java.awt.Font;
+import java.awt.Color;
 
 public class TelemetryPanel extends JPanel {
     private static final Color PANEL = new Color(28, 37, 56);
@@ -67,23 +71,23 @@ public class TelemetryPanel extends JPanel {
         stageLabel.setForeground(state.getActiveStageIndex() > 0 ? ACCENT : TEXT);
     }
 
-    private static void styleTitledBorder(javax.swing.JComponent c, java.awt.Color color, java.awt.Font font) {
-        javax.swing.border.Border b = c.getBorder();
-        if (b instanceof javax.swing.border.TitledBorder tb) {
+    private static void styleTitledBorder(JComponent c, Color color, Font font) {
+        Border b = c.getBorder();
+        if (b instanceof TitledBorder tb) {
             tb.setTitleColor(color);
             tb.setTitleFont(font);
             return;
         }
-        if (b instanceof javax.swing.border.CompoundBorder cb) {
-            javax.swing.border.Border inside = cb.getInsideBorder();
-            javax.swing.border.Border outside = cb.getOutsideBorder();
-            javax.swing.border.TitledBorder tb = null;
-            if (inside instanceof javax.swing.border.TitledBorder) tb = (javax.swing.border.TitledBorder) inside;
-            if (outside instanceof javax.swing.border.TitledBorder) tb = (javax.swing.border.TitledBorder) outside;
-            if (inside instanceof javax.swing.border.CompoundBorder) {
-                javax.swing.border.CompoundBorder cb2 = (javax.swing.border.CompoundBorder) inside;
-                if (cb2.getInsideBorder() instanceof javax.swing.border.TitledBorder) tb = (javax.swing.border.TitledBorder) cb2.getInsideBorder();
-                if (cb2.getOutsideBorder() instanceof javax.swing.border.TitledBorder) tb = (javax.swing.border.TitledBorder) cb2.getOutsideBorder();
+        if (b instanceof CompoundBorder cb) {
+            Border inside = cb.getInsideBorder();
+            Border outside = cb.getOutsideBorder();
+            TitledBorder tb = null;
+            if (inside instanceof TitledBorder) tb = (TitledBorder) inside;
+            if (outside instanceof TitledBorder) tb = (TitledBorder) outside;
+            if (inside instanceof CompoundBorder) {
+                CompoundBorder cb2 = (CompoundBorder) inside;
+                if (cb2.getInsideBorder() instanceof TitledBorder) tb = (TitledBorder) cb2.getInsideBorder();
+                if (cb2.getOutsideBorder() instanceof TitledBorder) tb = (TitledBorder) cb2.getOutsideBorder();
             }
             if (tb != null) {
                 tb.setTitleColor(color);

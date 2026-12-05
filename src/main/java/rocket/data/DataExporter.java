@@ -48,7 +48,4 @@ public class DataExporter {
         }
     }
 
-    public synchronized int getRowCount() {
-        return rows.size();
-    }
 }
