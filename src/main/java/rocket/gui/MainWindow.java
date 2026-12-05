@@ -20,6 +20,8 @@ import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JSplitPane;
 import javax.swing.SwingConstants;
+import javax.swing.JSpinner;
+import javax.swing.SpinnerNumberModel;
 import javax.swing.Timer;
 import javax.swing.UIManager;
 import javax.swing.border.EmptyBorder;
@@ -64,6 +66,7 @@ public class MainWindow extends JFrame implements SimulationListener {
     private final JButton resetButton = createButton("Сброс", new Color(120, 130, 150));
     private final JButton saveCsvButton = createButton("Сохранить CSV", new Color(78, 110, 170));
     private final JButton saveDbButton = createButton("Сохранить в БД", new Color(108, 92, 190));
+    private final JSpinner speedSpinner = new JSpinner(new SpinnerNumberModel(10.0, 0.5, 200.0, 0.5));
     private final JLabel statusLabel = new JLabel("Готово к запуску");
     private final JLabel phaseLabel = new JLabel("Фаза: ожидание");
 
@@ -122,6 +125,12 @@ public class MainWindow extends JFrame implements SimulationListener {
 
         JPanel controls = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
         controls.setOpaque(false);
+        JLabel speedLabel = new JLabel("Скорость x");
+        speedLabel.setForeground(MUTED);
+        speedLabel.setFont(speedLabel.getFont().deriveFont(Font.PLAIN, 12f));
+        speedSpinner.setPreferredSize(new Dimension(72, 30));
+        controls.add(speedLabel);
+        controls.add(speedSpinner);
         controls.add(startButton);
         controls.add(pauseButton);
         controls.add(resumeButton);
@@ -202,6 +211,8 @@ public class MainWindow extends JFrame implements SimulationListener {
     }
 
     private void wireActions() {
+        speedSpinner.addChangeListener(e -> controller.setTimeScale(((Number) speedSpinner.getValue()).doubleValue()));
+        controller.setTimeScale(((Number) speedSpinner.getValue()).doubleValue());
         settingsPanel.getApplyButton().addActionListener(e -> applyParameters());
         startButton.addActionListener(e -> {
             if (controller.getLatestState() == null || controller.getLatestState().isFinished()) {

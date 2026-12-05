@@ -22,6 +22,7 @@ public class SimulationController {
     private SimulationParameters parameters;
     private Thread worker;
     private volatile boolean stopRequested;
+    private volatile double timeScale = 1.0;
 
     public SimulationController() {
     }
@@ -42,13 +43,13 @@ public class SimulationController {
         this.physicsModel = new PhysicsModel(rocket, parameters);
         RocketState initial = physicsModel.snapshot("Готово к запуску");
         latestState.set(initial);
-        notifyMessage("Симуляция инициализирована");
+        notifyMessage("Модель инициализирована");
         notifyState(initial);
     }
 
     public synchronized void start() {
         if (physicsModel == null) {
-            notifyMessage("Сначала задайте параметры");
+            notifyMessage("Сначала примените параметры");
             return;
         }
         if (running.get()) {
@@ -77,6 +78,14 @@ public class SimulationController {
         }
     }
 
+    public void setTimeScale(double timeScale) {
+        this.timeScale = Math.max(0.1, Math.min(500.0, timeScale));
+    }
+
+    public double getTimeScale() {
+        return timeScale;
+    }
+
     public synchronized void reset(Rocket rocket, SimulationParameters parameters) {
         stopRequested = true;
         running.set(false);
@@ -95,35 +104,62 @@ public class SimulationController {
     }
 
     private void runLoop() {
-        long stepMs = Math.max(1, Math.round(parameters.getTimeStep() * 1000.0));
         try {
             while (!stopRequested && !Thread.currentThread().isInterrupted()) {
                 if (paused.get()) {
                     Thread.sleep(20);
                     continue;
                 }
-                RocketState state;
-                List<StageSeparationEvent> events;
+
+                double scale = Math.max(0.1, timeScale);
+                double dt = parameters.getTimeStep();
+                int stepsPerTick;
+                long sleepMs;
+                double stepRealMs = dt * 1000.0 / scale;
+                if (stepRealMs >= 10.0) {
+                    stepsPerTick = 1;
+                    sleepMs = Math.max(1L, Math.round(stepRealMs));
+                } else {
+                    sleepMs = 20L;
+                    stepsPerTick = Math.max(1, (int) Math.round((sleepMs / 1000.0 * scale) / dt));
+                    stepsPerTick = Math.min(stepsPerTick, 5000);
+                }
+
+                RocketState state = null;
+                List<StageSeparationEvent> eventsToNotify = new java.util.ArrayList<>();
+                boolean finishedNow = false;
                 synchronized (this) {
                     if (physicsModel == null || physicsModel.getRocket().isFinished()) {
                         running.set(false);
                         break;
                     }
-                    events = physicsModel.step();
-                    String msg = events.isEmpty() ? "" : "Отделение ступени";
-                    state = physicsModel.snapshot(msg);
-                    latestState.set(state);
+                    for (int i = 0; i < stepsPerTick && !stopRequested && !physicsModel.getRocket().isFinished(); i++) {
+                        List<StageSeparationEvent> events = physicsModel.step();
+                        String msg = events.isEmpty() ? "" : "Отделение ступени";
+                        state = physicsModel.snapshot(msg);
+                        latestState.set(state);
+                        if (!events.isEmpty()) {
+                            eventsToNotify.addAll(events);
+                        }
+                        if (state.isFinished()) {
+                            finishedNow = true;
+                            break;
+                        }
+                    }
                 }
-                for (StageSeparationEvent event : events) {
+
+                for (StageSeparationEvent event : eventsToNotify) {
                     notifySeparation(event);
                 }
-                notifyState(state);
-                if (state.isFinished()) {
+                if (state != null) {
+                    notifyState(state);
+                }
+                if (finishedNow) {
                     running.set(false);
                     notifyFinished(state);
                     break;
                 }
-                Thread.sleep(stepMs);
+                Thread.sleep(sleepMs);
             }
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
