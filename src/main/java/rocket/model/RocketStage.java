@@ -1,0 +1,73 @@
+package rocket.model;
+
+public class RocketStage {
+    private final String name;
+    private final double dryMass;
+    private final double initialFuelMass;
+    private final double thrust;
+    private double currentFuelMass;
+    private boolean separated;
+
+    public RocketStage(String name, double dryMass, double initialFuelMass, double thrust) {
+        if (dryMass <= 0 || initialFuelMass <= 0 || thrust <= 0) {
+            throw new IllegalArgumentException("Параметры ступени должны быть > 0");
+        }
+        this.name = name;
+        this.dryMass = dryMass;
+        this.initialFuelMass = initialFuelMass;
+        this.thrust = thrust;
+        this.currentFuelMass = initialFuelMass;
+        this.separated = false;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public double getDryMass() {
+        return dryMass;
+    }
+
+    public double getInitialFuelMass() {
+        return initialFuelMass;
+    }
+
+    public double getThrust() {
+        return thrust;
+    }
+
+    public double getCurrentFuelMass() {
+        return currentFuelMass;
+    }
+
+    public boolean isSeparated() {
+        return separated;
+    }
+
+    public boolean hasFuel() {
+        return currentFuelMass > 0;
+    }
+
+    public double getTotalMass() {
+        return dryMass + currentFuelMass;
+    }
+
+    public double consumeFuel(double amountKg) {
+        double consumed = Math.min(amountKg, currentFuelMass);
+        currentFuelMass -= consumed;
+        if (currentFuelMass < 1e-9) {
+            currentFuelMass = 0;
+        }
+        return consumed;
+    }
+
+    public void separate() {
+        this.separated = true;
+        this.currentFuelMass = 0;
+    }
+
+    public void reset() {
+        this.currentFuelMass = initialFuelMass;
+        this.separated = false;
+    }
+}

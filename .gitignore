@@ -1,0 +1,47 @@
+﻿### IntelliJ IDEA ###
+out/
+!**/src/main/**/out/
+!**/src/test/**/out/
+.kotlin
+.idea
+
+### Eclipse ###
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings
+.springBeans
+.sts4-cache
+bin/
+!**/src/main/**/bin/
+!**/src/test/**/bin/
+
+### NetBeans ###
+/nbproject/private/
+/nbbuild/
+/dist/
+/nbdist/
+/.nb-gradle/
+
+### VS Code ###
+.vscode/
+
+### Mac OS ###
+.DS_Store
+
+### Gradle / Build ###
+.gradle/
+build/
+!gradle/wrapper/gradle-wrapper.jar
+
+### Local ###
+*.log
+_extract*.py
+_cmp*.py
+_pdf*.txt
+
+run_out.txt
+run_err.txt
+simulation_result.csv
+simulation_results.db
