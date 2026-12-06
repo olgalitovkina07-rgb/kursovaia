@@ -77,4 +77,9 @@ $env:JAVA_HOME="C:\Users\ROOT\.jdks\jbr-25.0.4.1"
 - Кнопка «Сохранить в БД» пишет текущий прогон.
 
 ## JNI (компонента 9)
-В `src/main/c/` лежит нативная функция расчета ускорения (`rocketnative`). Если библиотека не найдена, используется Java-fallback (приложение работает без сборки JNI).
+- В `src/main/c/` лежит нативная функция расчета ускорения (`Java_rocket_physics_RocketNative_nativeAcceleration`, C/JNI).
+- `rocket.physics.RocketNative` пытается загрузить `rocketnative` из `java.library.path`, а также из `native/win-x64/rocketnative.dll` (относительно рабочей директории проекта).
+- Если библиотека не найдена, используется Java-fallback (приложение работает без JNI).
+- В GUI кнопка **«Сравнить JNI/Java»** выполняет замер (класс `rocket.physics.PerformanceBenchmark`) и показывает, используется ли реальный native-вызов или fallback.
+- Пример сборки DLL (Windows x64, MSVC):  
+  `cmd /c ""C:\Program Files\Microsoft Visual Studio\2022\Community\VC\Auxiliary\Build\vcvars64.bat" && cl /LD /I"%JAVA_HOME%\include" /I"%JAVA_HOME%\include\win32" src\main\c\rocket_native.c /Fe:native\win-x64\rocketnative.dll"`
