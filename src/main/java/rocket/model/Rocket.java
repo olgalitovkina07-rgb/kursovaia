@@ -5,6 +5,7 @@ import java.util.List;
 
 public class Rocket {
     private final List<RocketStage> stages;
+    private final double payloadMass;
     private double time;
     private double altitude;
     private double velocity;
@@ -13,10 +14,18 @@ public class Rocket {
     private boolean finished;
 
     public Rocket(List<RocketStage> stages) {
+        this(stages, 0.0);
+    }
+
+    public Rocket(List<RocketStage> stages, double payloadMass) {
         if (stages == null || stages.size() != 3) {
             throw new IllegalArgumentException("Ракета должна содержать ровно 3 ступени");
         }
+        if (Double.isNaN(payloadMass) || Double.isInfinite(payloadMass) || payloadMass < 0) {
+            throw new IllegalArgumentException("Масса полезной нагрузки должна быть >= 0");
+        }
         this.stages = new ArrayList<>(stages);
+        this.payloadMass = payloadMass;
         reset();
     }
 
@@ -53,14 +62,35 @@ public class Rocket {
         return count;
     }
 
+    public double getPayloadMass() {
+        return payloadMass;
+    }
+
     public double getTotalMass() {
-        double total = 0;
+        double total = payloadMass;
         for (RocketStage stage : stages) {
             if (!stage.isSeparated()) {
                 total += stage.getTotalMass();
             }
         }
         return total;
+    }
+
+    public void validateThrustExceedsWeight(double gravity) {
+        double remainingMass = payloadMass;
+        for (RocketStage stage : stages) {
+            remainingMass += stage.getInitialTotalMass();
+        }
+        for (int i = 0; i < stages.size(); i++) {
+            RocketStage stage = stages.get(i);
+            double weight = remainingMass * gravity;
+            if (stage.getThrust() <= weight) {
+                throw new IllegalArgumentException("Ступень " + (i + 1)
+                        + ": тяга должна превышать вес оставшейся ракеты ("
+                        + String.format(java.util.Locale.US, "%.0f", weight) + " Н)");
+            }
+            remainingMass -= stage.getInitialTotalMass();
+        }
     }
 
     public double getTime() { return time; }

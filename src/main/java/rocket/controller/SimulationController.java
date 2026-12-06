@@ -32,6 +32,18 @@ public class SimulationController {
         listeners.add(listener);
     }
 
+    public void removeListener(SimulationListener listener) {
+        listeners.remove(listener);
+    }
+
+    public boolean isRunning() {
+        return running.get();
+    }
+
+    public boolean isPaused() {
+        return paused.get();
+    }
+
     public synchronized void start() {
         if (physicsModel == null) {
             notifyMessage("Сначала примените параметры");
@@ -65,6 +77,22 @@ public class SimulationController {
 
     public void setTimeScale(double timeScale) {
         this.timeScale = Math.max(0.1, Math.min(500.0, timeScale));
+    }
+
+    public synchronized void shutdown() {
+        stopRequested = true;
+        running.set(false);
+        paused.set(false);
+        Thread old = worker;
+        worker = null;
+        if (old != null && old != Thread.currentThread()) {
+            old.interrupt();
+            try {
+                old.join(1000);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+        }
     }
 
     public synchronized void reset(Rocket rocket, SimulationParameters parameters) {

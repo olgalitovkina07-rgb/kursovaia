@@ -10,18 +10,73 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.List;
 
 public class DatabaseExporter {
-    private static final String URL = "jdbc:sqlite:simulation_results.db";
+    private static final String DEFAULT_URL = "jdbc:sqlite:simulation_results.db";
+
+    private final String url;
+
+    public DatabaseExporter() {
+        this(DEFAULT_URL);
+    }
+
+    public DatabaseExporter(String url) {
+        this.url = url;
+    }
 
     public synchronized void saveRun(SimulationParameters params, Iterable<RocketState> states) throws SQLException {
-        try (Connection connection = DriverManager.getConnection(URL)) {
+        try (Connection connection = DriverManager.getConnection(url)) {
             connection.setAutoCommit(false);
             createSchema(connection);
             long runId = insertRun(connection, params);
             insertStates(connection, runId, states);
             connection.commit();
         }
+    }
+
+    public synchronized List<Long> listRuns() throws SQLException {
+        List<Long> ids = new ArrayList<>();
+        try (Connection connection = DriverManager.getConnection(url)) {
+            createSchema(connection);
+            try (Statement statement = connection.createStatement();
+                 var rs = statement.executeQuery("SELECT id FROM runs ORDER BY id")) {
+                while (rs.next()) {
+                    ids.add(rs.getLong(1));
+                }
+            }
+        }
+        return ids;
+    }
+
+    public synchronized List<RocketState> loadRun(long runId) throws SQLException {
+        List<RocketState> states = new ArrayList<>();
+        try (Connection connection = DriverManager.getConnection(url)) {
+            createSchema(connection);
+            String sql = "SELECT t_s,altitude_m,velocity_m_s,acceleration_m_s2,total_mass_kg,"
+                    + "stage_fuel_kg,active_stage,stages_left,event FROM run_points "
+                    + "WHERE run_id=? ORDER BY id";
+            try (PreparedStatement ps = connection.prepareStatement(sql)) {
+                ps.setLong(1, runId);
+                try (var rs = ps.executeQuery()) {
+                    while (rs.next()) {
+                        states.add(new RocketState(
+                                rs.getDouble(1),
+                                rs.getDouble(2),
+                                rs.getDouble(3),
+                                rs.getDouble(4),
+                                rs.getDouble(5),
+                                rs.getDouble(6),
+                                rs.getInt(7),
+                                rs.getInt(8),
+                                false,
+                                rs.getString(9)));
+                    }
+                }
+            }
+        }
+        return states;
     }
 
     private void createSchema(Connection connection) throws SQLException {

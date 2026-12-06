@@ -17,6 +17,10 @@ public final class RocketNative {
     private RocketNative() {
     }
 
+    public static boolean isLoaded() {
+        return LOADED;
+    }
+
     public static double acceleration(double thrust, double mass, double gravity) {
         if (LOADED) {
             try {

@@ -1,7 +1,12 @@
 package rocket;
 
 import org.junit.jupiter.api.Test;
+import rocket.model.Rocket;
 import rocket.model.RocketStage;
+import rocket.model.SimulationParameters;
+import rocket.physics.PhysicsModel;
+
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -33,5 +38,38 @@ class PhysicsModelTest {
         assertEquals(50, consumed, 1e-6);
         assertEquals(0, stage.getCurrentFuelMass(), 1e-6);
         assertTrue(!stage.hasFuel());
+    }
+
+    @Test
+    void altitudeAndVelocityIncreaseWhileThrustActs() {
+        RocketStage s1 = new RocketStage("S1", 100, 500, 20000);
+        RocketStage s2 = new RocketStage("S2", 100, 500, 20000);
+        RocketStage s3 = new RocketStage("S3", 100, 500, 20000);
+        Rocket rocket = new Rocket(List.of(s1, s2, s3), 50);
+        SimulationParameters params = new SimulationParameters(9.80665, 0.1, 600);
+        PhysicsModel model = new PhysicsModel(rocket, params);
+
+        model.step();
+
+        assertTrue(rocket.getVelocity() > 0, "Скорость должна расти при работающей тяге");
+        assertTrue(rocket.getAltitude() > 0, "Высота должна расти при работающей тяге");
+    }
+
+    @Test
+    void fuelConsumptionReducesTotalMass() {
+        RocketStage s1 = new RocketStage("S1", 100, 500, 20000);
+        RocketStage s2 = new RocketStage("S2", 100, 500, 20000);
+        RocketStage s3 = new RocketStage("S3", 100, 500, 20000);
+        Rocket rocket = new Rocket(List.of(s1, s2, s3), 25);
+        SimulationParameters params = new SimulationParameters(9.80665, 0.1, 600);
+        PhysicsModel model = new PhysicsModel(rocket, params);
+
+        double before = rocket.getTotalMass();
+        model.step();
+        double after = rocket.getTotalMass();
+
+        assertTrue(after < before, "Масса должна уменьшаться из-за расхода топлива");
+        assertEquals(500 - params.fuelMassFlowRate(s1.getThrust()) * params.getTimeStep(),
+                s1.getCurrentFuelMass(), 1e-6);
     }
 }

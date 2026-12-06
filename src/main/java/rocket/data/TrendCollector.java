@@ -22,9 +22,13 @@ public class TrendCollector {
     private final List<Point> mass = new ArrayList<>();
 
     public synchronized void add(RocketState state) {
-        addPoint(altitude, state.getTime(), state.getAltitude());
-        addPoint(velocity, state.getTime(), state.getVelocity());
-        addPoint(mass, state.getTime(), state.getTotalMass());
+        addSample(state.getTime(), state.getAltitude(), state.getVelocity(), state.getTotalMass());
+    }
+
+    public synchronized void addSample(double t, double altitudeValue, double velocityValue, double massValue) {
+        addPoint(altitude, t, altitudeValue);
+        addPoint(velocity, t, velocityValue);
+        addPoint(mass, t, massValue);
     }
 
     private void addPoint(List<Point> list, double t, double v) {

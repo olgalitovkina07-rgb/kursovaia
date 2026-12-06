@@ -53,6 +53,20 @@ public class EventsPanel extends JPanel {
         model.clear();
     }
 
+    public java.util.List<String> getMessages() {
+        java.util.ArrayList<String> messages = new java.util.ArrayList<>();
+        for (int i = 0; i < model.size(); i++) {
+            messages.add(model.getElementAt(i));
+        }
+        return messages;
+    }
+
+    public void addMessages(java.util.List<String> messages) {
+        for (String message : messages) {
+            addMessage(message);
+        }
+    }
+
     private static void styleTitledBorder(JComponent c, Color color, Font font) {
         Border b = c.getBorder();
         if (b instanceof TitledBorder tb) {

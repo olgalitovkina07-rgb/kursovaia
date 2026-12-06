@@ -28,6 +28,18 @@ public class RocketStage {
         return thrust;
     }
 
+    public double getDryMass() {
+        return dryMass;
+    }
+
+    public double getInitialFuelMass() {
+        return initialFuelMass;
+    }
+
+    public double getInitialTotalMass() {
+        return dryMass + initialFuelMass;
+    }
+
     public double getCurrentFuelMass() {
         return currentFuelMass;
     }

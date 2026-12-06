@@ -30,6 +30,7 @@ public class SettingsPanel extends JPanel {
     private final JSpinner[] dryMass = new JSpinner[3];
     private final JSpinner[] fuelMass = new JSpinner[3];
     private final JSpinner[] thrust = new JSpinner[3];
+    private final JSpinner payloadSpinner;
     private final JSpinner gravitySpinner;
     private final JSpinner dtSpinner;
     private final JSpinner ispSpinner;
@@ -73,10 +74,12 @@ public class SettingsPanel extends JPanel {
         dtSpinner = styledSpinner(new JSpinner(new SpinnerNumberModel(SimulationParameters.DEFAULT_DT, 0.01, 1.0, 0.01)));
         c.gridx = 3; add(dtSpinner, c);
 
-        c.gridy = 5; c.gridx = 0; add(label("Удельная тяга, Н/(кг/с)"), c);
+        c.gridy = 5; c.gridx = 0; add(label("Масса ПН, кг"), c);
+        payloadSpinner = styledSpinner(new JSpinner(new SpinnerNumberModel(1000.0, 0.0, 1_000_000.0, 50.0)));
+        c.gridx = 1; add(payloadSpinner, c);
+        c.gridx = 2; add(label("Тяга на 1 кг/с (Isp), Н"), c);
         ispSpinner = styledSpinner(new JSpinner(new SpinnerNumberModel(SimulationParameters.DEFAULT_SPECIFIC_IMPULSE, 100, 20000, 100)));
-        c.gridx = 1; c.gridwidth = 2; add(ispSpinner, c);
-        c.gridwidth = 1;
+        c.gridx = 3; add(ispSpinner, c);
 
         styleApplyButton();
         c.gridy = 6; c.gridx = 2; c.gridwidth = 2;
@@ -125,6 +128,10 @@ public class SettingsPanel extends JPanel {
         return stages;
     }
 
+    public double getPayloadMass() {
+        return ((Number) payloadSpinner.getValue()).doubleValue();
+    }
+
     public SimulationParameters buildParameters() {
         return new SimulationParameters(
                 ((Number) gravitySpinner.getValue()).doubleValue(),
@@ -140,6 +147,7 @@ public class SettingsPanel extends JPanel {
             fuelMass[i].setEnabled(enabled);
             thrust[i].setEnabled(enabled);
         }
+        payloadSpinner.setEnabled(enabled);
         gravitySpinner.setEnabled(enabled);
         dtSpinner.setEnabled(enabled);
         ispSpinner.setEnabled(enabled);

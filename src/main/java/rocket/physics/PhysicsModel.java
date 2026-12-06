@@ -16,6 +16,7 @@ public class PhysicsModel {
     public PhysicsModel(Rocket rocket, SimulationParameters parameters) {
         this.rocket = rocket;
         this.parameters = parameters;
+        rocket.validateThrustExceedsWeight(parameters.getGravity());
     }
 
     public List<StageSeparationEvent> step() {
