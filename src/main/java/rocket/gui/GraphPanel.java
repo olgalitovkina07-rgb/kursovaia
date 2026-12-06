@@ -17,11 +17,32 @@ import java.awt.GradientPaint;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 public class GraphPanel extends JPanel {
     public interface DataListener {
-        void onData(double time, double altitude, double velocity, double mass);
+        void onNextValue(TrendSample sample);
+    }
+
+    public static final class TrendSample {
+        private final double time;
+        private final double altitude;
+        private final double velocity;
+        private final double mass;
+
+        public TrendSample(double time, double altitude, double velocity, double mass) {
+            this.time = time;
+            this.altitude = altitude;
+            this.velocity = velocity;
+            this.mass = mass;
+        }
+
+        public double getTime() { return time; }
+        public double getAltitude() { return altitude; }
+        public double getVelocity() { return velocity; }
+        public double getMass() { return mass; }
     }
 
     private static final Color BG = new Color(24, 32, 48);
@@ -31,10 +52,13 @@ public class GraphPanel extends JPanel {
 
     private final TrendCollector collector;
     private final DataListener dataListener;
+    private final List<TrendSample> accumulatedData = new ArrayList<>();
     private boolean showAltitude = true;
     private boolean showVelocity = true;
     private boolean showMass = true;
     private double periodSeconds = 0;
+    private int maxPoints = TrendCollector.MAX_POINTS;
+    private int displayLastN = 300;
 
     public GraphPanel(TrendCollector collector) {
         this(collector, null);
@@ -52,9 +76,55 @@ public class GraphPanel extends JPanel {
     }
 
     public void acceptData(double time, double altitude, double velocity, double mass) {
+        addValue(time, altitude, velocity, mass);
+    }
+
+    public void addValue(double time, double altitude, double velocity, double mass) {
+        TrendSample sample = new TrendSample(time, altitude, velocity, mass);
+        synchronized (accumulatedData) {
+            accumulatedData.add(sample);
+            if (accumulatedData.size() > maxPoints) {
+                accumulatedData.subList(0, accumulatedData.size() - maxPoints).clear();
+            }
+        }
         collector.addSample(time, altitude, velocity, mass);
         if (dataListener != null) {
-            dataListener.onData(time, altitude, velocity, mass);
+            dataListener.onNextValue(sample);
+        }
+        repaint();
+    }
+
+    public List<TrendSample> getAccumulatedData() {
+        synchronized (accumulatedData) {
+            return Collections.unmodifiableList(new ArrayList<>(accumulatedData));
+        }
+    }
+
+    public List<TrendSample> getLastNPoints(int n) {
+        synchronized (accumulatedData) {
+            int count = Math.max(0, Math.min(n, accumulatedData.size()));
+            return Collections.unmodifiableList(new ArrayList<>(accumulatedData.subList(accumulatedData.size() - count, accumulatedData.size())));
+        }
+    }
+
+    public void clearData() {
+        synchronized (accumulatedData) {
+            accumulatedData.clear();
+        }
+        collector.clear();
+        repaint();
+    }
+
+    public TrendCollector getCollector() {
+        return collector;
+    }
+
+    public void setMaxPoints(int maxPoints) {
+        this.maxPoints = Math.max(10, maxPoints);
+        synchronized (accumulatedData) {
+            if (accumulatedData.size() > this.maxPoints) {
+                accumulatedData.subList(0, accumulatedData.size() - this.maxPoints).clear();
+            }
         }
         repaint();
     }
@@ -69,6 +139,15 @@ public class GraphPanel extends JPanel {
     public void setPeriodSeconds(double periodSeconds) {
         this.periodSeconds = Math.max(0, periodSeconds);
         repaint();
+    }
+
+    public void setDisplayLastN(int displayLastN) {
+        this.displayLastN = Math.max(10, displayLastN);
+        repaint();
+    }
+
+    public int getDisplayLastN() {
+        return displayLastN;
     }
 
     @Override
@@ -109,18 +188,26 @@ public class GraphPanel extends JPanel {
     }
 
     private List<TrendCollector.Point> filterByPeriod(List<TrendCollector.Point> points) {
-        if (periodSeconds <= 0 || points.isEmpty()) {
+        if (points.isEmpty()) {
             return points;
         }
-        double maxT = points.get(points.size() - 1).t;
-        double minT = maxT - periodSeconds;
-        java.util.ArrayList<TrendCollector.Point> filtered = new java.util.ArrayList<>();
-        for (TrendCollector.Point p : points) {
-            if (p.t >= minT) {
-                filtered.add(p);
+        List<TrendCollector.Point> window = points;
+        if (periodSeconds > 0) {
+            double maxT = points.get(points.size() - 1).t;
+            double minT = maxT - periodSeconds;
+            java.util.ArrayList<TrendCollector.Point> filtered = new java.util.ArrayList<>();
+            for (TrendCollector.Point p : points) {
+                if (p.t >= minT) {
+                    filtered.add(p);
+                }
             }
+            window = filtered.isEmpty() ? points : filtered;
         }
-        return filtered.isEmpty() ? points : filtered;
+        int n = Math.max(10, Math.min(displayLastN, window.size()));
+        if (n < window.size()) {
+            return new ArrayList<>(window.subList(window.size() - n, window.size()));
+        }
+        return window;
     }
 
     private static final class Series {

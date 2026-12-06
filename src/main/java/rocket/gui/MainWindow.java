@@ -90,6 +90,7 @@ public class MainWindow extends JFrame implements SimulationListener {
     private final JButton benchmarkButton = createButton("Сравнить JNI/Java", new Color(120, 110, 80));
     private final JSpinner speedSpinner = new JSpinner(new SpinnerNumberModel(10.0, 0.5, 200.0, 0.5));
     private final JSpinner sampleIntervalSpinner = new JSpinner(new SpinnerNumberModel(100, 20, 5000, 20));
+    private final JSpinner displayPointsSpinner = new JSpinner(new SpinnerNumberModel(300, 20, 2000, 10));
     private final JLabel statusLabel = new JLabel("Готово к запуску");
     private final JLabel phaseLabel = new JLabel("Фаза: ожидание");
 
@@ -214,7 +215,7 @@ public class MainWindow extends JFrame implements SimulationListener {
                 new EmptyBorder(6, 6, 6, 6)));
         visual.add(rocketView, BorderLayout.CENTER);
 
-        JPanel graphControls = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 2));
+        JPanel graphControls = new JPanel(new java.awt.GridLayout(2, 1, 0, 2));
         graphControls.setBackground(PANEL);
         styleCheck(showAltitudeCheck);
         styleCheck(showVelocityCheck);
@@ -222,14 +223,28 @@ public class MainWindow extends JFrame implements SimulationListener {
         JLabel pLabel = new JLabel("Период, с (0=всё)");
         pLabel.setForeground(MUTED);
         periodSpinner.setPreferredSize(new Dimension(80, 28));
+        JLabel nLabel = new JLabel("Показать точек N");
+        nLabel.setForeground(MUTED);
+        displayPointsSpinner.setPreferredSize(new Dimension(80, 28));
         JLabel trendLabel = new JLabel("Параметры тренда:");
         trendLabel.setForeground(TEXT);
-        graphControls.add(trendLabel);
-        graphControls.add(showAltitudeCheck);
-        graphControls.add(showVelocityCheck);
-        graphControls.add(showMassCheck);
-        graphControls.add(pLabel);
-        graphControls.add(periodSpinner);
+
+        JPanel graphRow1 = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 2));
+        graphRow1.setOpaque(false);
+        graphRow1.add(trendLabel);
+        graphRow1.add(showAltitudeCheck);
+        graphRow1.add(showVelocityCheck);
+        graphRow1.add(showMassCheck);
+
+        JPanel graphRow2 = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 2));
+        graphRow2.setOpaque(false);
+        graphRow2.add(pLabel);
+        graphRow2.add(periodSpinner);
+        graphRow2.add(nLabel);
+        graphRow2.add(displayPointsSpinner);
+
+        graphControls.add(graphRow1);
+        graphControls.add(graphRow2);
 
         JPanel right = new JPanel(new BorderLayout(10, 10));
         right.setOpaque(false);
@@ -239,16 +254,22 @@ public class MainWindow extends JFrame implements SimulationListener {
         graphPanel.setPreferredSize(new Dimension(600, 320));
         eventsPanel.setPreferredSize(new Dimension(600, 220));
 
+        left.setMinimumSize(new Dimension(340, 0));
+        visual.setMinimumSize(new Dimension(320, 0));
+        right.setMinimumSize(new Dimension(420, 0));
+
         JSplitPane topSplit = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, left, visual);
-        topSplit.setResizeWeight(0.42);
+        topSplit.setResizeWeight(0.45);
         topSplit.setBorder(null);
         topSplit.setDividerSize(8);
+        topSplit.setContinuousLayout(true);
         topSplit.setOpaque(false);
 
         JSplitPane mainSplit = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, topSplit, right);
-        mainSplit.setResizeWeight(0.62);
+        mainSplit.setResizeWeight(0.60);
         mainSplit.setBorder(null);
         mainSplit.setDividerSize(8);
+        mainSplit.setContinuousLayout(true);
         mainSplit.setOpaque(false);
 
         JPanel hint = new JPanel(new BorderLayout());
@@ -291,6 +312,7 @@ public class MainWindow extends JFrame implements SimulationListener {
         showVelocityCheck.addActionListener(graphOptions);
         showMassCheck.addActionListener(graphOptions);
         periodSpinner.addChangeListener(e -> updateGraphOptions());
+        displayPointsSpinner.addChangeListener(e -> updateGraphOptions());
         graphsWindowButton.addActionListener(e -> openGraphsWindow());
         telemetryWindowButton.addActionListener(e -> openTelemetryWindow());
         eventsWindowButton.addActionListener(e -> openEventsWindow());
@@ -324,7 +346,10 @@ public class MainWindow extends JFrame implements SimulationListener {
             Rocket rocket = new Rocket(stages, settingsPanel.getPayloadMass());
             rocket.validateThrustExceedsWeight(currentParameters.getGravity());
             rocketView.setStages(stages);
-            trendCollector.clear();
+            graphPanel.clearData();
+            for (GraphPanel panel : extraGraphPanels) {
+                panel.repaint();
+            }
             dataExporter.clear();
             recordedStates.clear();
             eventsPanel.clear();
@@ -498,13 +523,16 @@ public class MainWindow extends JFrame implements SimulationListener {
     }
 
     private void replaceTrendCollector(TrendCollector loaded) {
-        trendCollector.clear();
+        graphPanel.clearData();
         List<TrendCollector.Point> a = loaded.getAltitude();
         List<TrendCollector.Point> v = loaded.getVelocity();
         List<TrendCollector.Point> m = loaded.getMass();
         int n = Math.min(a.size(), Math.min(v.size(), m.size()));
         for (int i = 0; i < n; i++) {
-            trendCollector.addSample(a.get(i).t, a.get(i).value, v.get(i).value, m.get(i).value);
+            graphPanel.addValue(a.get(i).t, a.get(i).value, v.get(i).value, m.get(i).value);
+        }
+        for (GraphPanel panel : extraGraphPanels) {
+            panel.repaint();
         }
     }
 
@@ -513,11 +541,14 @@ public class MainWindow extends JFrame implements SimulationListener {
         boolean vel = showVelocityCheck.isSelected();
         boolean mass = showMassCheck.isSelected();
         double period = ((Number) periodSpinner.getValue()).doubleValue();
+        int lastN = ((Number) displayPointsSpinner.getValue()).intValue();
         graphPanel.setSeriesVisible(alt, vel, mass);
         graphPanel.setPeriodSeconds(period);
+        graphPanel.setDisplayLastN(lastN);
         for (GraphPanel panel : extraGraphPanels) {
             panel.setSeriesVisible(alt, vel, mass);
             panel.setPeriodSeconds(period);
+            panel.setDisplayLastN(lastN);
         }
     }
 
@@ -637,8 +668,7 @@ public class MainWindow extends JFrame implements SimulationListener {
         int interval = ((Number) sampleIntervalSpinner.getValue()).intValue();
         if (now - lastSampleAtMs >= interval || state.isFinished() || state.getTime() == 0) {
             lastSampleAtMs = now;
-            trendCollector.add(state);
-            graphPanel.repaint();
+            graphPanel.addValue(state.getTime(), state.getAltitude(), state.getVelocity(), state.getTotalMass());
             for (GraphPanel panel : extraGraphPanels) {
                 panel.repaint();
             }
