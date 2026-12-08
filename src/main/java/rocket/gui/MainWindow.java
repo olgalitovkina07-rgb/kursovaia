@@ -24,6 +24,8 @@ import javax.swing.JSplitPane;
 import javax.swing.SwingConstants;
 import javax.swing.JSpinner;
 import javax.swing.SpinnerNumberModel;
+import javax.swing.JCheckBox;
+import javax.swing.JTextField;
 import javax.swing.SwingUtilities;
 import javax.swing.Timer;
 import javax.swing.UIManager;
@@ -67,12 +69,10 @@ public class MainWindow extends JFrame implements SimulationListener {
     private final javax.swing.JCheckBox showVelocityCheck = new javax.swing.JCheckBox("Скорость", true);
     private final javax.swing.JCheckBox showMassCheck = new javax.swing.JCheckBox("Масса", true);
     private final JSpinner periodSpinner = new JSpinner(new SpinnerNumberModel(0, 0, 100000, 10));
-    private final List<TelemetryPanel> extraTelemetryPanels = new ArrayList<>();
-    private final List<EventsPanel> extraEventsPanels = new ArrayList<>();
     private final List<GraphPanel> extraGraphPanels = new ArrayList<>();
-    private JFrame graphsWindow;
-    private JFrame telemetryWindow;
-    private JFrame eventsWindow;
+    private int graphWindowSeq = 0;
+    private int telemetryWindowSeq = 0;
+    private int eventsWindowSeq = 0;
 
     private final JButton startButton = createButton("Старт", new Color(46, 160, 98));
     private final JButton pauseButton = createButton("Пауза", new Color(196, 140, 40));
@@ -559,69 +559,213 @@ public class MainWindow extends JFrame implements SimulationListener {
     }
 
     private void openGraphsWindow() {
-        if (graphsWindow != null) {
-            graphsWindow.setVisible(true);
-            graphsWindow.toFront();
-            return;
-        }
+        graphWindowSeq++;
         GraphPanel panel = new GraphPanel(trendCollector);
+        panel.setSeriesVisible(showAltitudeCheck.isSelected(), showVelocityCheck.isSelected(), showMassCheck.isSelected());
+        panel.setPeriodSeconds(((Number) periodSpinner.getValue()).doubleValue());
+        panel.setDisplayLastN(((Number) displayPointsSpinner.getValue()).intValue());
         extraGraphPanels.add(panel);
-        updateGraphOptions();
-        graphsWindow = createAuxWindow("Графики (отдельное окно)", panel, 860, 420);
-        graphsWindow.addWindowListener(new WindowAdapter() {
+
+        JPanel controls = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 4));
+        controls.setBackground(PANEL);
+        JCheckBox alt = new JCheckBox("Высота", showAltitudeCheck.isSelected());
+        JCheckBox vel = new JCheckBox("Скорость", showVelocityCheck.isSelected());
+        JCheckBox mass = new JCheckBox("Масса", showMassCheck.isSelected());
+        styleCheck(alt); styleCheck(vel); styleCheck(mass);
+        JSpinner period = new JSpinner(new SpinnerNumberModel(((Number) periodSpinner.getValue()).doubleValue(), 0, 100000, 10));
+        JSpinner n = new JSpinner(new SpinnerNumberModel(((Number) displayPointsSpinner.getValue()).intValue(), 20, 2000, 10));
+        period.setPreferredSize(new Dimension(80, 28));
+        n.setPreferredSize(new Dimension(80, 28));
+        JButton refresh = createButton("Обновить", new Color(70, 120, 160));
+        JButton applyMain = createButton("Взять из главного", new Color(90, 120, 90));
+        JLabel pLbl = new JLabel("Период, с (0=всё)"); pLbl.setForeground(MUTED);
+        JLabel nLbl = new JLabel("Точек N"); nLbl.setForeground(MUTED);
+        controls.add(alt); controls.add(vel); controls.add(mass); controls.add(pLbl); controls.add(period); controls.add(nLbl); controls.add(n); controls.add(refresh); controls.add(applyMain);
+        java.awt.event.ActionListener sync = e -> {
+            panel.setSeriesVisible(alt.isSelected(), vel.isSelected(), mass.isSelected());
+            panel.setPeriodSeconds(((Number) period.getValue()).doubleValue());
+            panel.setDisplayLastN(((Number) n.getValue()).intValue());
+            panel.repaint();
+        };
+        alt.addActionListener(sync); vel.addActionListener(sync); mass.addActionListener(sync);
+        period.addChangeListener(e -> sync.actionPerformed(null));
+        n.addChangeListener(e -> sync.actionPerformed(null));
+        refresh.addActionListener(sync);
+        applyMain.addActionListener(e -> {
+            alt.setSelected(showAltitudeCheck.isSelected());
+            vel.setSelected(showVelocityCheck.isSelected());
+            mass.setSelected(showMassCheck.isSelected());
+            period.setValue(((Number) periodSpinner.getValue()).doubleValue());
+            n.setValue(((Number) displayPointsSpinner.getValue()).intValue());
+            sync.actionPerformed(null);
+        });
+
+        JPanel root = new JPanel(new BorderLayout(8, 8));
+        root.setBackground(BG);
+        root.setBorder(new EmptyBorder(10, 10, 10, 10));
+        stylePanel(panel);
+        root.add(controls, BorderLayout.NORTH);
+        root.add(panel, BorderLayout.CENTER);
+
+        JFrame frame = new JFrame("Графики #" + graphWindowSeq + " (общий контроллер)");
+        frame.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+        frame.getContentPane().setBackground(BG);
+        frame.setContentPane(root);
+        frame.setSize(920, 460);
+        frame.setLocationByPlatform(true);
+        frame.addWindowListener(new WindowAdapter() {
             @Override
             public void windowClosed(WindowEvent e) {
                 extraGraphPanels.remove(panel);
-                graphsWindow = null;
             }
         });
-        graphsWindow.setVisible(true);
+        frame.setVisible(true);
     }
 
     private void openTelemetryWindow() {
-        if (telemetryWindow != null) {
-            telemetryWindow.setVisible(true);
-            telemetryWindow.toFront();
-            return;
-        }
+        telemetryWindowSeq++;
         TelemetryPanel panel = new TelemetryPanel();
-        extraTelemetryPanels.add(panel);
         RocketState latest = controller.getLatestState();
         if (latest != null) {
             panel.update(latest);
         }
-        telemetryWindow = createAuxWindow("Телеметрия (отдельное окно)", panel, 420, 320);
-        telemetryWindow.addWindowListener(new WindowAdapter() {
+        SimulationListener listener = new SimulationListener() {
+            @Override public void onStateUpdated(RocketState state) { panel.update(state); }
+            @Override public void onStageSeparated(StageSeparationEvent event) { }
+            @Override public void onSimulationFinished(RocketState finalState) { panel.update(finalState); }
+            @Override public void onSimulationMessage(String message) { }
+        };
+        controller.addListener(listener);
+
+        JButton pauseBtn = createButton("Пауза", new Color(196, 140, 40));
+        JButton resumeBtn = createButton("Продолжить", new Color(52, 140, 219));
+        JButton resetBtn = createButton("Сброс", new Color(120, 130, 150));
+        pauseBtn.addActionListener(e -> controller.pause());
+        resumeBtn.addActionListener(e -> controller.resume());
+        resetBtn.addActionListener(e -> { applyParameters(); settingsPanel.setInputsEnabled(true); });
+        JPanel controls = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 4));
+        controls.setBackground(PANEL);
+        JLabel info = new JLabel("Общий контроллер:");
+        info.setForeground(MUTED);
+        controls.add(info);
+        controls.add(pauseBtn);
+        controls.add(resumeBtn);
+        controls.add(resetBtn);
+
+        JPanel root = new JPanel(new BorderLayout(8, 8));
+        root.setBackground(BG);
+        root.setBorder(new EmptyBorder(10, 10, 10, 10));
+        stylePanel(panel);
+        root.add(controls, BorderLayout.NORTH);
+        root.add(panel, BorderLayout.CENTER);
+
+        JFrame frame = new JFrame("Телеметрия #" + telemetryWindowSeq + " (общий контроллер)");
+        frame.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+        frame.setContentPane(root);
+        frame.setSize(520, 420);
+        frame.setLocationByPlatform(true);
+        frame.addWindowListener(new WindowAdapter() {
             @Override
             public void windowClosed(WindowEvent e) {
-                extraTelemetryPanels.remove(panel);
-                telemetryWindow = null;
+                controller.removeListener(listener);
             }
         });
-        telemetryWindow.setVisible(true);
+        frame.setVisible(true);
     }
 
     private void openEventsWindow() {
-        if (eventsWindow != null) {
-            eventsWindow.setVisible(true);
-            eventsWindow.toFront();
-            return;
-        }
+        eventsWindowSeq++;
         EventsPanel panel = new EventsPanel();
         panel.addMessages(eventsPanel.getMessages());
-        extraEventsPanels.add(panel);
-        panel.addMessage("Открыто отдельное окно журнала");
-        eventsWindow = createAuxWindow("Журнал событий (отдельное окно)", panel, 700, 320);
-        eventsWindow.addWindowListener(new WindowAdapter() {
-            @Override
-            public void windowClosed(WindowEvent e) {
-                extraEventsPanels.remove(panel);
-                eventsWindow = null;
+
+        JCheckBox autoScroll = new JCheckBox("Автопрокрутка", true);
+        styleCheck(autoScroll);
+        JButton clear = createButton("Очистить окно", new Color(120, 100, 100));
+        JTextField filter = new JTextField(16);
+        filter.setToolTipText("Фильтр по тексту");
+        JButton applyFilter = createButton("Показать фильтр", new Color(78, 110, 170));
+        JButton showAll = createButton("Показать все", new Color(90, 120, 90));
+        JButton exportWindow = createButton("Сохранить окно в CSV", new Color(78, 110, 170));
+        JLabel status = new JLabel("Показаны все сообщения");
+        status.setForeground(MUTED);
+
+        final java.util.List<String> sourceMessages = new ArrayList<>(eventsPanel.getMessages());
+        Runnable render = () -> {
+            String q = filter.getText().trim().toLowerCase();
+            panel.clear();
+            int shown = 0;
+            for (String msg : sourceMessages) {
+                if (q.isEmpty() || msg.toLowerCase().contains(q)) {
+                    panel.addMessage(msg);
+                    shown++;
+                }
+            }
+            status.setText((q.isEmpty() ? "Показаны все сообщения: " : "Фильтр: " + q + ", сообщений: ") + shown);
+        };
+        clear.addActionListener(e -> { sourceMessages.clear(); render.run(); });
+        applyFilter.addActionListener(e -> render.run());
+        filter.addActionListener(e -> render.run());
+        showAll.addActionListener(e -> { filter.setText(""); render.run(); });
+        autoScroll.addActionListener(e -> { panel.setAutoScroll(autoScroll.isSelected()); status.setText(autoScroll.isSelected() ? "Автопрокрутка включена" : "Автопрокрутка выключена"); });
+        render.run();
+
+        JPanel controls = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 4));
+        controls.setBackground(PANEL);
+        JLabel fl = new JLabel("Фильтр:"); fl.setForeground(MUTED);
+        controls.add(fl); controls.add(filter); controls.add(applyFilter); controls.add(showAll); controls.add(autoScroll); controls.add(clear); controls.add(exportWindow); controls.add(status);
+
+        SimulationListener listener = new SimulationListener() {
+            @Override public void onStateUpdated(RocketState state) { }
+            @Override public void onStageSeparated(StageSeparationEvent event) {
+                String msg = String.format("t=%.2f с: ОТДЕЛЕНИЕ %s (h=%.1f м, v=%.1f м/с)", event.getTime(), event.getStageName(), event.getAltitude(), event.getVelocity());
+                sourceMessages.add(msg);
+                String q = filter.getText().trim().toLowerCase();
+                if (q.isEmpty() || msg.toLowerCase().contains(q)) { panel.addMessage(msg); }
+            }
+            @Override public void onSimulationFinished(RocketState finalState) {
+                String msg = String.format("Симуляция завершена (t=%.2f с, h=%.2f м)", finalState.getTime(), finalState.getAltitude());
+                sourceMessages.add(msg);
+                String q = filter.getText().trim().toLowerCase();
+                if (q.isEmpty() || msg.toLowerCase().contains(q)) { panel.addMessage(msg); }
+            }
+            @Override public void onSimulationMessage(String message) {
+                sourceMessages.add(message);
+                String q = filter.getText().trim().toLowerCase();
+                if (q.isEmpty() || message.toLowerCase().contains(q)) { panel.addMessage(message); }
+            }
+        };
+        controller.addListener(listener);
+
+        JFrame window = new JFrame("Журнал событий #" + eventsWindowSeq + " (общий контроллер)");
+        exportWindow.addActionListener(e -> {
+            JFileChooser chooser = new JFileChooser();
+            chooser.setSelectedFile(new File("events_window.csv"));
+            if (chooser.showSaveDialog(window) == JFileChooser.APPROVE_OPTION) {
+                try {
+                    java.nio.file.Files.write(chooser.getSelectedFile().toPath(), panel.getMessages(), java.nio.charset.StandardCharsets.UTF_8);
+                    status.setText("Сохранено: " + chooser.getSelectedFile().getName());
+                } catch (Exception ex) {
+                    JOptionPane.showMessageDialog(window, "Не удалось сохранить: " + ex.getMessage(), "Ошибка", JOptionPane.ERROR_MESSAGE);
+                }
             }
         });
-        eventsWindow.setVisible(true);
+        window.setIconImages(getIconImages());
+        window.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+        window.setLayout(new BorderLayout(8, 8));
+        window.add(controls, BorderLayout.NORTH);
+        window.add(panel, BorderLayout.CENTER);
+        window.pack();
+        window.setSize(980, 420);
+        window.setLocationByPlatform(true);
+        window.setLocationRelativeTo(this);
+        window.addWindowListener(new WindowAdapter() {
+            @Override
+            public void windowClosed(WindowEvent e) {
+                controller.removeListener(listener);
+            }
+        });
+        window.setVisible(true);
     }
-
     private void runBenchmark() {
         benchmarkButton.setEnabled(false);
         statusLabel.setText("Выполняется сравнение производительности...");
@@ -630,9 +774,7 @@ public class MainWindow extends JFrame implements SimulationListener {
             SwingUtilities.invokeLater(() -> {
                 benchmarkButton.setEnabled(true);
                 eventsPanel.addMessage(result);
-                for (EventsPanel panel : extraEventsPanels) {
-                    panel.addMessage(result);
-                }
+
                 statusLabel.setText("Сравнение производительности выполнено");
                 JOptionPane.showMessageDialog(this, result, "JNI / Java", JOptionPane.INFORMATION_MESSAGE);
             });
@@ -657,9 +799,6 @@ public class MainWindow extends JFrame implements SimulationListener {
     @Override
     public void onStateUpdated(RocketState state) {
         telemetryPanel.update(state);
-        for (TelemetryPanel panel : extraTelemetryPanels) {
-            panel.update(state);
-        }
         dataExporter.addState(state);
         synchronized (recordedStates) {
             recordedStates.add(state);
@@ -682,9 +821,6 @@ public class MainWindow extends JFrame implements SimulationListener {
     @Override
     public void onStageSeparated(StageSeparationEvent event) {
         eventsPanel.addSeparation(event);
-        for (EventsPanel panel : extraEventsPanels) {
-            panel.addSeparation(event);
-        }
         statusLabel.setText("Отделение: " + event.getStageName());
     }
 
@@ -692,9 +828,6 @@ public class MainWindow extends JFrame implements SimulationListener {
     public void onSimulationFinished(RocketState finalState) {
         String msg = String.format("Симуляция завершена (t=%.2f с, h=%.2f м)", finalState.getTime(), finalState.getAltitude());
         eventsPanel.addMessage(msg);
-        for (EventsPanel panel : extraEventsPanels) {
-            panel.addMessage(msg);
-        }
         settingsPanel.setInputsEnabled(true);
         statusLabel.setText(String.format("Симуляция завершена. Время: %.2f с, высота: %.2f м", finalState.getTime(), finalState.getAltitude()));
         try {
@@ -708,9 +841,6 @@ public class MainWindow extends JFrame implements SimulationListener {
     @Override
     public void onSimulationMessage(String message) {
         eventsPanel.addMessage(message);
-        for (EventsPanel panel : extraEventsPanels) {
-            panel.addMessage(message);
-        }
         statusLabel.setText(message);
     }
 

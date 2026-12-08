@@ -18,6 +18,7 @@ import java.awt.Font;
 public class EventsPanel extends JPanel {
     private final DefaultListModel<String> model = new DefaultListModel<>();
     private final JList<String> list = new JList<>(model);
+    private boolean autoScroll = true;
 
     public EventsPanel() {
         setOpaque(true);
@@ -38,9 +39,11 @@ public class EventsPanel extends JPanel {
 
     public void addMessage(String message) {
         model.addElement(message);
-        int last = model.size() - 1;
-        if (last >= 0) {
-            list.ensureIndexIsVisible(last);
+        if (autoScroll) {
+            int last = model.size() - 1;
+            if (last >= 0) {
+                list.ensureIndexIsVisible(last);
+            }
         }
     }
 
@@ -51,6 +54,16 @@ public class EventsPanel extends JPanel {
 
     public void clear() {
         model.clear();
+    }
+
+    public void setAutoScroll(boolean autoScroll) {
+        this.autoScroll = autoScroll;
+        if (autoScroll) {
+            int last = model.size() - 1;
+            if (last >= 0) {
+                list.ensureIndexIsVisible(last);
+            }
+        }
     }
 
     public java.util.List<String> getMessages() {
