@@ -49,10 +49,10 @@ public final class TrendFile {
             int count = Math.min(altitude.size(), Math.min(velocity.size(), mass.size()));
             for (int i = 0; i < count; i++) {
                 collector.addSample(
-                        altitude.get(i).t,
-                        altitude.get(i).value,
-                        velocity.get(i).value,
-                        mass.get(i).value);
+                        altitude.get(i).t(),
+                        altitude.get(i).value(),
+                        velocity.get(i).value(),
+                        mass.get(i).value());
             }
         }
         return collector;
@@ -61,8 +61,8 @@ public final class TrendFile {
     private static void writeSeries(DataOutputStream out, List<TrendCollector.Point> points) throws IOException {
         out.writeInt(points.size());
         for (TrendCollector.Point point : points) {
-            out.writeDouble(point.t);
-            out.writeDouble(point.value);
+            out.writeDouble(point.t());
+            out.writeDouble(point.value());
         }
     }
 

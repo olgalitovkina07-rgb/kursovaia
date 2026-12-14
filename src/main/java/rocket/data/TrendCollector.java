@@ -8,13 +8,7 @@ import java.util.List;
 public class TrendCollector {
     public static final int MAX_POINTS = 2000;
 
-    public static class Point {
-        public final double t;
-        public final double value;
-        public Point(double t, double value) {
-            this.t = t;
-            this.value = value;
-        }
+    public record Point(double t, double value) {
     }
 
     private final List<Point> altitude = new ArrayList<>();

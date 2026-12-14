@@ -489,7 +489,7 @@ private JPanel buildStatusBar() {
         List<TrendCollector.Point> m = loaded.getMass();
         int n = Math.min(a.size(), Math.min(v.size(), m.size()));
         for (int i = 0; i < n; i++) {
-            graphPanel.addValue(a.get(i).t, a.get(i).value, v.get(i).value, m.get(i).value);
+            graphPanel.addValue(a.get(i).t(), a.get(i).value(), v.get(i).value(), m.get(i).value());
         }
         for (GraphPanel panel : extraGraphPanels) {
             panel.repaint();

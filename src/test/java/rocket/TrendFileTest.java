@@ -26,10 +26,10 @@ class TrendFileTest {
         assertEquals(source.getVelocity().size(), loaded.getVelocity().size());
         assertEquals(source.getMass().size(), loaded.getMass().size());
         for (int i = 0; i < source.getAltitude().size(); i++) {
-            assertEquals(source.getAltitude().get(i).t, loaded.getAltitude().get(i).t, 1e-9);
-            assertEquals(source.getAltitude().get(i).value, loaded.getAltitude().get(i).value, 1e-9);
-            assertEquals(source.getVelocity().get(i).value, loaded.getVelocity().get(i).value, 1e-9);
-            assertEquals(source.getMass().get(i).value, loaded.getMass().get(i).value, 1e-9);
+            assertEquals(source.getAltitude().get(i).t(), loaded.getAltitude().get(i).t(), 1e-9);
+            assertEquals(source.getAltitude().get(i).value(), loaded.getAltitude().get(i).value(), 1e-9);
+            assertEquals(source.getVelocity().get(i).value(), loaded.getVelocity().get(i).value(), 1e-9);
+            assertEquals(source.getMass().get(i).value(), loaded.getMass().get(i).value(), 1e-9);
         }
     }
 }

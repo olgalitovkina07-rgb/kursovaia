@@ -40,10 +40,6 @@ public class SimulationController {
         return running.get();
     }
 
-    public boolean isPaused() {
-        return paused.get();
-    }
-
     public synchronized void start() {
         if (physicsModel == null) {
             notifyMessage("Сначала примените параметры");

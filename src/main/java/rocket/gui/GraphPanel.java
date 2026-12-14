@@ -193,11 +193,11 @@ public class GraphPanel extends JPanel {
         }
         List<TrendCollector.Point> window = points;
         if (periodSeconds > 0) {
-            double maxT = points.get(points.size() - 1).t;
+            double maxT = points.get(points.size() - 1).t();
             double minT = maxT - periodSeconds;
             java.util.ArrayList<TrendCollector.Point> filtered = new java.util.ArrayList<>();
             for (TrendCollector.Point p : points) {
-                if (p.t >= minT) {
+                if (p.t() >= minT) {
                     filtered.add(p);
                 }
             }
@@ -245,13 +245,13 @@ public class GraphPanel extends JPanel {
             return;
         }
 
-        double minT = points.getFirst().t;
-        double maxT = points.getLast().t;
+        double minT = points.getFirst().t();
+        double maxT = points.getLast().t();
         double minV = Double.POSITIVE_INFINITY;
         double maxV = Double.NEGATIVE_INFINITY;
         for (TrendCollector.Point p : points) {
-            minV = Math.min(minV, p.value);
-            maxV = Math.max(maxV, p.value);
+            minV = Math.min(minV, p.value());
+            maxV = Math.max(maxV, p.value());
         }
         if (Math.abs(maxV - minV) < 1e-9) maxV = minV + 1;
         if (Math.abs(maxT - minT) < 1e-9) maxT = minT + 1;
@@ -261,8 +261,8 @@ public class GraphPanel extends JPanel {
         int prevX = -1;
         int prevY = -1;
         for (TrendCollector.Point p : points) {
-            int px = x + (int) ((p.t - minT) / (maxT - minT) * (width - 10)) + 5;
-            int py = y + height - (int) ((p.value - minV) / (maxV - minV) * (height - 10)) - 5;
+            int px = x + (int) ((p.t() - minT) / (maxT - minT) * (width - 10)) + 5;
+            int py = y + height - (int) ((p.value() - minV) / (maxV - minV) * (height - 10)) - 5;
             if (prevX >= 0) {
                 g2.drawLine(prevX, prevY, px, py);
             }
