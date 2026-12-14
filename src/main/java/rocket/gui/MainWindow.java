@@ -19,6 +19,7 @@ import javax.swing.JFileChooser;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
+import javax.swing.JScrollPane;
 import javax.swing.JPanel;
 import javax.swing.JSplitPane;
 import javax.swing.SwingConstants;
@@ -65,34 +66,26 @@ public class MainWindow extends JFrame implements SimulationListener {
     private final RocketView rocketView = new RocketView();
     private final GraphPanel graphPanel = new GraphPanel(trendCollector);
     private final EventsPanel eventsPanel = new EventsPanel();
-    private final javax.swing.JCheckBox showAltitudeCheck = new javax.swing.JCheckBox("Высота", true);
-    private final javax.swing.JCheckBox showVelocityCheck = new javax.swing.JCheckBox("Скорость", true);
-    private final javax.swing.JCheckBox showMassCheck = new javax.swing.JCheckBox("Масса", true);
+    private final javax.swing.JCheckBox showAltitudeCheck = new javax.swing.JCheckBox("\u0412\u044b\u0441\u043e\u0442\u0430", true);
+    private final javax.swing.JCheckBox showVelocityCheck = new javax.swing.JCheckBox("\u0421\u043a\u043e\u0440\u043e\u0441\u0442\u044c", true);
+    private final javax.swing.JCheckBox showMassCheck = new javax.swing.JCheckBox("\u041c\u0430\u0441\u0441\u0430", true);
     private final JSpinner periodSpinner = new JSpinner(new SpinnerNumberModel(0, 0, 100000, 10));
     private final List<GraphPanel> extraGraphPanels = new ArrayList<>();
-    private int graphWindowSeq = 0;
-    private int telemetryWindowSeq = 0;
-    private int eventsWindowSeq = 0;
+    private JFrame graphsFrame;
+    private JFrame telemetryFrame;
+    private JFrame eventsFrame;
+    private TestsWindow testsFrame;
 
-    private final JButton startButton = createButton("Старт", new Color(46, 160, 98));
-    private final JButton pauseButton = createButton("Пауза", new Color(196, 140, 40));
-    private final JButton resumeButton = createButton("Продолжить", new Color(52, 140, 219));
-    private final JButton resetButton = createButton("Сброс", new Color(120, 130, 150));
-    private final JButton saveCsvButton = createButton("Сохранить CSV", new Color(78, 110, 170));
-    private final JButton loadCsvButton = createButton("Загрузить CSV", new Color(70, 125, 155));
-    private final JButton saveDbButton = createButton("Сохранить в БД", new Color(108, 92, 190));
-    private final JButton loadDbButton = createButton("Загрузить из БД", new Color(130, 95, 170));
-    private final JButton saveTrendButton = createButton("Сохранить тренды (bin)", new Color(90, 140, 120));
-    private final JButton loadTrendButton = createButton("Загрузить тренды (bin)", new Color(120, 140, 90));
-    private final JButton graphsWindowButton = createButton("Окно графиков", new Color(70, 120, 160));
-    private final JButton telemetryWindowButton = createButton("Окно телеметрии", new Color(70, 120, 160));
-    private final JButton eventsWindowButton = createButton("Окно журнала", new Color(70, 120, 160));
-    private final JButton benchmarkButton = createButton("Сравнить JNI/Java", new Color(120, 110, 80));
+    private final JButton startButton = createButton("\u0421\u0442\u0430\u0440\u0442", new Color(46, 160, 98));
+    private final JButton pauseButton = createButton("\u041f\u0430\u0443\u0437\u0430", new Color(196, 140, 40));
+    private final JButton resumeButton = createButton("\u041f\u0440\u043e\u0434\u043e\u043b\u0436\u0438\u0442\u044c", new Color(52, 140, 219));
+    private final JButton resetButton = createButton("\u0421\u0431\u0440\u043e\u0441", new Color(120, 130, 150));
+    private final JButton benchmarkButton = createButton("\u0421\u0440\u0430\u0432\u043d\u0438\u0442\u044c JNI/Java", new Color(120, 110, 80));
     private final JSpinner speedSpinner = new JSpinner(new SpinnerNumberModel(10.0, 0.5, 200.0, 0.5));
     private final JSpinner sampleIntervalSpinner = new JSpinner(new SpinnerNumberModel(100, 20, 5000, 20));
     private final JSpinner displayPointsSpinner = new JSpinner(new SpinnerNumberModel(300, 20, 2000, 10));
-    private final JLabel statusLabel = new JLabel("Готово к запуску");
-    private final JLabel phaseLabel = new JLabel("Фаза: ожидание");
+    private final JLabel statusLabel = new JLabel("\u0413\u043e\u0442\u043e\u0432\u043e \u043a \u0437\u0430\u043f\u0443\u0441\u043a\u0443");
+    private final JLabel phaseLabel = new JLabel("\u0424\u0430\u0437\u0430: \u043e\u0436\u0438\u0434\u0430\u043d\u0438\u0435");
 
     private SimulationParameters currentParameters = SimulationParameters.defaults();
     private long lastSampleAtMs = 0;
@@ -112,6 +105,7 @@ public class MainWindow extends JFrame implements SimulationListener {
         root.add(buildHeader(), BorderLayout.NORTH);
         root.add(buildCenter(), BorderLayout.CENTER);
         root.add(buildStatusBar(), BorderLayout.SOUTH);
+        setJMenuBar(buildMenuBar());
 
         controller.addListener(this);
         wireActions();
@@ -178,35 +172,45 @@ public class MainWindow extends JFrame implements SimulationListener {
         row1.add(resetButton);
         row1.add(benchmarkButton);
 
-        JPanel row2 = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
-        row2.setOpaque(false);
-        row2.add(saveCsvButton);
-        row2.add(loadCsvButton);
-        row2.add(saveDbButton);
-        row2.add(loadDbButton);
-        row2.add(saveTrendButton);
-        row2.add(loadTrendButton);
-        row2.add(graphsWindowButton);
-        row2.add(telemetryWindowButton);
-        row2.add(eventsWindowButton);
-
         controls.add(row1);
-        controls.add(row2);
 
         header.add(titleBlock, BorderLayout.NORTH);
         header.add(controls, BorderLayout.CENTER);
         return header;
     }
 
-    private JPanel buildCenter() {
+        private JPanel buildCenter() {
         stylePanel(settingsPanel);
-        stylePanel(telemetryPanel);
-        stylePanel(eventsPanel);
+
+        JPanel hintPanel = new JPanel(new BorderLayout());
+        hintPanel.setBackground(PANEL_2);
+        hintPanel.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(new Color(55, 72, 102)),
+                new EmptyBorder(6, 10, 6, 10)));
+        JLabel hintLabel = new JLabel("<html><span style='font-size:10px'>\u041f\u0430\u0440\u0430\u043c\u0435\u0442\u0440\u044b \u0441\u043b\u0435\u0432\u0430, \u00ab\u0421\u0442\u0430\u0440\u0442\u00bb \u2014 \u0432\u0432\u0435\u0440\u0445\u0443. \u0413\u0440\u0430\u0444\u0438\u043a\u0438/\u0442\u0435\u043b\u0435\u043c\u0435\u0442\u0440\u0438\u044f/\u0436\u0443\u0440\u043d\u0430\u043b \u2014 \u043c\u0435\u043d\u044e \u00ab\u041e\u043a\u043d\u0430\u00bb.</span></html>");
+        hintLabel.setForeground(MUTED);
+        hintPanel.add(hintLabel, BorderLayout.CENTER);
+        hintPanel.setMaximumSize(new Dimension(Integer.MAX_VALUE, 52));
+
+        JPanel settingsWrap = new JPanel(new BorderLayout());
+        settingsWrap.setOpaque(false);
+        settingsWrap.add(settingsPanel, BorderLayout.NORTH);
+
+        JScrollPane settingsScroll = new JScrollPane(settingsWrap);
+        settingsScroll.setBorder(null);
+        settingsScroll.setOpaque(false);
+        settingsScroll.getViewport().setOpaque(false);
+        settingsScroll.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED);
+        settingsScroll.setVerticalScrollBarPolicy(JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED);
+        settingsScroll.getVerticalScrollBar().setUnitIncrement(16);
+        settingsScroll.getHorizontalScrollBar().setUnitIncrement(16);
+        settingsScroll.setMinimumSize(new Dimension(260, 200));
 
         JPanel left = new JPanel(new BorderLayout(10, 10));
         left.setOpaque(false);
-        left.add(settingsPanel, BorderLayout.NORTH);
-        left.add(telemetryPanel, BorderLayout.CENTER);
+        left.add(settingsScroll, BorderLayout.CENTER);
+        left.add(hintPanel, BorderLayout.SOUTH);
+        left.setMinimumSize(new Dimension(260, 200));
 
         JPanel visual = new JPanel(new BorderLayout(10, 10));
         visual.setOpaque(false);
@@ -215,80 +219,40 @@ public class MainWindow extends JFrame implements SimulationListener {
                 new EmptyBorder(6, 6, 6, 6)));
         visual.add(rocketView, BorderLayout.CENTER);
 
-        JPanel graphControls = new JPanel(new java.awt.GridLayout(2, 1, 0, 2));
-        graphControls.setBackground(PANEL);
-        styleCheck(showAltitudeCheck);
-        styleCheck(showVelocityCheck);
-        styleCheck(showMassCheck);
-        JLabel pLabel = new JLabel("Период, с (0=всё)");
-        pLabel.setForeground(MUTED);
-        periodSpinner.setPreferredSize(new Dimension(80, 28));
-        JLabel nLabel = new JLabel("Показать точек N");
-        nLabel.setForeground(MUTED);
-        displayPointsSpinner.setPreferredSize(new Dimension(80, 28));
-        JLabel trendLabel = new JLabel("Параметры тренда:");
-        trendLabel.setForeground(TEXT);
+        JSplitPane split = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, left, visual);
+        split.setResizeWeight(0.0);
+        split.setBorder(null);
+        split.setDividerSize(8);
+        split.setContinuousLayout(true);
+        split.setOpaque(false);
+        left.setPreferredSize(new Dimension(440, 700));
+        left.setMinimumSize(new Dimension(300, 200));
+        visual.setMinimumSize(new Dimension(350, 300));
+        Runnable fixDivider = () -> {
+            int w = split.getWidth();
+            if (w > 1100) {
+                split.setDividerLocation(450);
+            } else if (w > 0) {
+                split.setDividerLocation(Math.max(300, Math.min(450, (int) (w * 0.38))));
+            }
+        };
+        SwingUtilities.invokeLater(fixDivider);
+        split.addComponentListener(new java.awt.event.ComponentAdapter() {
+            @Override
+            public void componentResized(java.awt.event.ComponentEvent e) {
+                if (split.getDividerLocation() < 280) {
+                    fixDivider.run();
+                }
+            }
+        });
 
-        JPanel graphRow1 = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 2));
-        graphRow1.setOpaque(false);
-        graphRow1.add(trendLabel);
-        graphRow1.add(showAltitudeCheck);
-        graphRow1.add(showVelocityCheck);
-        graphRow1.add(showMassCheck);
-
-        JPanel graphRow2 = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 2));
-        graphRow2.setOpaque(false);
-        graphRow2.add(pLabel);
-        graphRow2.add(periodSpinner);
-        graphRow2.add(nLabel);
-        graphRow2.add(displayPointsSpinner);
-
-        graphControls.add(graphRow1);
-        graphControls.add(graphRow2);
-
-        JPanel right = new JPanel(new BorderLayout(10, 10));
-        right.setOpaque(false);
-        right.add(graphControls, BorderLayout.NORTH);
-        right.add(graphPanel, BorderLayout.CENTER);
-        right.add(eventsPanel, BorderLayout.SOUTH);
-        graphPanel.setPreferredSize(new Dimension(600, 320));
-        eventsPanel.setPreferredSize(new Dimension(600, 220));
-
-        left.setMinimumSize(new Dimension(340, 0));
-        visual.setMinimumSize(new Dimension(320, 0));
-        right.setMinimumSize(new Dimension(420, 0));
-
-        JSplitPane topSplit = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, left, visual);
-        topSplit.setResizeWeight(0.45);
-        topSplit.setBorder(null);
-        topSplit.setDividerSize(8);
-        topSplit.setContinuousLayout(true);
-        topSplit.setOpaque(false);
-
-        JSplitPane mainSplit = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, topSplit, right);
-        mainSplit.setResizeWeight(0.60);
-        mainSplit.setBorder(null);
-        mainSplit.setDividerSize(8);
-        mainSplit.setContinuousLayout(true);
-        mainSplit.setOpaque(false);
-
-        JPanel hint = new JPanel(new BorderLayout());
-        hint.setBackground(PANEL_2);
-        hint.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(new Color(55, 72, 102)),
-                new EmptyBorder(8, 10, 8, 10)));
-        JLabel hintLabel = new JLabel("Подсказка: задайте параметры ступеней, нажмите «Старт». При исчерпании топлива ступень отделяется автоматически.");
-        hintLabel.setForeground(MUTED);
-        hint.add(hintLabel, BorderLayout.CENTER);
-
-        JPanel center = new JPanel(new BorderLayout(10, 10));
+        JPanel center = new JPanel(new BorderLayout());
         center.setOpaque(false);
-        center.add(mainSplit, BorderLayout.CENTER);
-        center.add(hint, BorderLayout.SOUTH);
+        center.add(split, BorderLayout.CENTER);
         return center;
     }
 
-    private JPanel buildStatusBar() {
+private JPanel buildStatusBar() {
         JPanel status = new JPanel(new BorderLayout(10, 0));
         status.setBackground(PANEL);
         status.setBorder(BorderFactory.createCompoundBorder(
@@ -313,14 +277,13 @@ public class MainWindow extends JFrame implements SimulationListener {
         showMassCheck.addActionListener(graphOptions);
         periodSpinner.addChangeListener(e -> updateGraphOptions());
         displayPointsSpinner.addChangeListener(e -> updateGraphOptions());
-        graphsWindowButton.addActionListener(e -> openGraphsWindow());
-        telemetryWindowButton.addActionListener(e -> openTelemetryWindow());
-        eventsWindowButton.addActionListener(e -> openEventsWindow());
         benchmarkButton.addActionListener(e -> runBenchmark());
         updateGraphOptions();
         startButton.addActionListener(e -> {
             if (controller.getLatestState() == null || controller.getLatestState().isFinished()) {
-                applyParameters();
+                if (!applyParameters()) {
+                    return;
+                }
             }
             controller.start();
             settingsPanel.setInputsEnabled(false);
@@ -328,18 +291,13 @@ public class MainWindow extends JFrame implements SimulationListener {
         pauseButton.addActionListener(e -> controller.pause());
         resumeButton.addActionListener(e -> controller.resume());
         resetButton.addActionListener(e -> {
-            applyParameters();
-            settingsPanel.setInputsEnabled(true);
+            if (applyParameters()) {
+                settingsPanel.setInputsEnabled(true);
+            }
         });
-        saveCsvButton.addActionListener(e -> saveCsv());
-        loadCsvButton.addActionListener(e -> loadCsv());
-        saveDbButton.addActionListener(e -> saveDb());
-        loadDbButton.addActionListener(e -> loadDb());
-        saveTrendButton.addActionListener(e -> saveTrends());
-        loadTrendButton.addActionListener(e -> loadTrends());
     }
 
-    private void applyParameters() {
+    private boolean applyParameters() {
         try {
             List<RocketStage> stages = settingsPanel.buildStages();
             currentParameters = settingsPanel.buildParameters();
@@ -356,10 +314,12 @@ public class MainWindow extends JFrame implements SimulationListener {
             lastSampleAtMs = 0;
             controller.reset(rocket, currentParameters);
             telemetryPanel.update(controller.getLatestState());
-            statusLabel.setText("Параметры применены. Готово к запуску.");
-            phaseLabel.setText("Фаза: ожидание");
+            statusLabel.setText("\u041f\u0430\u0440\u0430\u043c\u0435\u0442\u0440\u044b \u043f\u0440\u0438\u043c\u0435\u043d\u0435\u043d\u044b. \u0413\u043e\u0442\u043e\u0432\u043e \u043a \u0437\u0430\u043f\u0443\u0441\u043a\u0443.");
+            phaseLabel.setText("\u0424\u0430\u0437\u0430: \u043e\u0436\u0438\u0434\u0430\u043d\u0438\u0435");
+            return true;
         } catch (IllegalArgumentException ex) {
-            JOptionPane.showMessageDialog(this, ex.getMessage(), "Ошибка параметров", JOptionPane.ERROR_MESSAGE);
+            JOptionPane.showMessageDialog(this, ex.getMessage(), "\u041e\u0448\u0438\u0431\u043a\u0430 \u043f\u0430\u0440\u0430\u043c\u0435\u0442\u0440\u043e\u0432", JOptionPane.ERROR_MESSAGE);
+            return false;
         }
     }
 
@@ -371,10 +331,10 @@ public class MainWindow extends JFrame implements SimulationListener {
             Path path = chooser.getSelectedFile().toPath();
             try {
                 dataExporter.export(path);
-                eventsPanel.addMessage("CSV сохранен: " + path.getFileName());
-                statusLabel.setText("CSV сохранен: " + path.getFileName());
+                eventsPanel.addMessage("CSV \u0441\u043e\u0445\u0440\u0430\u043d\u0451\u043d: " + path.getFileName());
+                statusLabel.setText("CSV \u0441\u043e\u0445\u0440\u0430\u043d\u0451\u043d: " + path.getFileName());
             } catch (IOException ex) {
-                JOptionPane.showMessageDialog(this, "Не удалось сохранить CSV: " + ex.getMessage(), "Ошибка", JOptionPane.ERROR_MESSAGE);
+                JOptionPane.showMessageDialog(this, "\u041d\u0435 \u0443\u0434\u0430\u043b\u043e\u0441\u044c \u0441\u043e\u0445\u0440\u0430\u043d\u0438\u0442\u044c CSV: " + ex.getMessage(), "\u041e\u0448\u0438\u0431\u043a\u0430", JOptionPane.ERROR_MESSAGE);
             }
         }
     }
@@ -383,15 +343,15 @@ public class MainWindow extends JFrame implements SimulationListener {
         try {
             synchronized (recordedStates) {
                 if (recordedStates.isEmpty()) {
-                    JOptionPane.showMessageDialog(this, "Нет данных для сохранения. Сначала запустите симуляцию.", "БД", JOptionPane.INFORMATION_MESSAGE);
+                    JOptionPane.showMessageDialog(this, "\u041d\u0435\u0442 \u0434\u0430\u043d\u043d\u044b\u0445 \u0434\u043b\u044f \u0441\u043e\u0445\u0440\u0430\u043d\u0435\u043d\u0438\u044f. \u0421\u043d\u0430\u0447\u0430\u043b\u0430 \u0437\u0430\u043f\u0443\u0441\u0442\u0438\u0442\u0435 \u0441\u0438\u043c\u0443\u043b\u044f\u0446\u0438\u044e.", "\u0411\u0414", JOptionPane.INFORMATION_MESSAGE);
                     return;
                 }
                 databaseExporter.saveRun(currentParameters, new ArrayList<>(recordedStates));
             }
-            eventsPanel.addMessage("Результаты сохранены в SQLite (simulation_results.db)");
-            statusLabel.setText("Результаты сохранены в БД simulation_results.db");
+            eventsPanel.addMessage("\u0420\u0435\u0437\u0443\u043b\u044c\u0442\u0430\u0442\u044b \u0441\u043e\u0445\u0440\u0430\u043d\u0435\u043d\u044b \u0432 SQLite (simulation_results.db)");
+            statusLabel.setText("\u0420\u0435\u0437\u0443\u043b\u044c\u0442\u0430\u0442\u044b \u0441\u043e\u0445\u0440\u0430\u043d\u0435\u043d\u044b \u0432 \u0411\u0414 simulation_results.db");
         } catch (Exception ex) {
-            JOptionPane.showMessageDialog(this, "Не удалось сохранить в БД: " + ex.getMessage(), "Ошибка БД", JOptionPane.ERROR_MESSAGE);
+            JOptionPane.showMessageDialog(this, "\u041d\u0435 \u0443\u0434\u0430\u043b\u043e\u0441\u044c \u0441\u043e\u0445\u0440\u0430\u043d\u0438\u0442\u044c \u0432 \u0411\u0414: " + ex.getMessage(), "\u041e\u0448\u0438\u0431\u043a\u0430 \u0411\u0414", JOptionPane.ERROR_MESSAGE);
         }
     }
 
@@ -399,11 +359,11 @@ public class MainWindow extends JFrame implements SimulationListener {
         try {
             List<Long> runs = databaseExporter.listRuns();
             if (runs.isEmpty()) {
-                JOptionPane.showMessageDialog(this, "В БД нет сохраненных прогонов.", "БД", JOptionPane.INFORMATION_MESSAGE);
+                JOptionPane.showMessageDialog(this, "\u0412 \u0411\u0414 \u043d\u0435\u0442 \u0441\u043e\u0445\u0440\u0430\u043d\u0451\u043d\u043d\u044b\u0445 \u043f\u0440\u043e\u0433\u043e\u043d\u043e\u0432.", "\u0411\u0414", JOptionPane.INFORMATION_MESSAGE);
                 return;
             }
             String input = JOptionPane.showInputDialog(this,
-                    "Доступные ID прогонов: " + runs + "\nВведите ID прогона для загрузки:",
+                    "\u0414\u043e\u0441\u0442\u0443\u043f\u043d\u044b\u0435 ID \u043f\u0440\u043e\u0433\u043e\u043d\u043e\u0432: " + runs + "\n\u0412\u0432\u0435\u0434\u0438\u0442\u0435 ID \u043f\u0440\u043e\u0433\u043e\u043d\u0430 \u0434\u043b\u044f \u0437\u0430\u0433\u0440\u0443\u0437\u043a\u0438:",
                     String.valueOf(runs.get(runs.size() - 1)));
             if (input == null || input.isBlank()) {
                 return;
@@ -411,14 +371,14 @@ public class MainWindow extends JFrame implements SimulationListener {
             long runId = Long.parseLong(input.trim());
             List<RocketState> states = databaseExporter.loadRun(runId);
             if (states.isEmpty()) {
-                JOptionPane.showMessageDialog(this, "Прогон " + runId + " не содержит точек.", "БД", JOptionPane.INFORMATION_MESSAGE);
+                JOptionPane.showMessageDialog(this, "\u041f\u0440\u043e\u0433\u043e\u043d " + runId + " \u043d\u0435 \u0441\u043e\u0434\u0435\u0440\u0436\u0438\u0442 \u0442\u043e\u0447\u0435\u043a.", "\u0411\u0414", JOptionPane.INFORMATION_MESSAGE);
                 return;
             }
-            loadStatesAsTrend(states, "БД, прогон " + runId);
+            loadStatesAsTrend(states, "\u0411\u0414, \u043f\u0440\u043e\u0433\u043e\u043d " + runId);
         } catch (NumberFormatException ex) {
-            JOptionPane.showMessageDialog(this, "Некорректный ID прогона.", "Ошибка БД", JOptionPane.ERROR_MESSAGE);
+            JOptionPane.showMessageDialog(this, "\u041d\u0435\u043a\u043e\u0440\u0440\u0435\u043a\u0442\u043d\u044b\u0439 ID \u043f\u0440\u043e\u0433\u043e\u043d\u0430.", "\u041e\u0448\u0438\u0431\u043a\u0430 \u0411\u0414", JOptionPane.ERROR_MESSAGE);
         } catch (Exception ex) {
-            JOptionPane.showMessageDialog(this, "Не удалось загрузить из БД: " + ex.getMessage(), "Ошибка БД", JOptionPane.ERROR_MESSAGE);
+            JOptionPane.showMessageDialog(this, "\u041d\u0435 \u0443\u0434\u0430\u043b\u043e\u0441\u044c \u0437\u0430\u0433\u0440\u0443\u0437\u0438\u0442\u044c \u0438\u0437 \u0411\u0414: " + ex.getMessage(), "\u041e\u0448\u0438\u0431\u043a\u0430 \u0411\u0414", JOptionPane.ERROR_MESSAGE);
         }
     }
 
@@ -430,10 +390,10 @@ public class MainWindow extends JFrame implements SimulationListener {
             Path path = chooser.getSelectedFile().toPath();
             try {
                 TrendFile.save(path, trendCollector);
-                eventsPanel.addMessage("Тренды сохранены: " + path.getFileName());
-                statusLabel.setText("Тренды сохранены: " + path.getFileName());
+                eventsPanel.addMessage("\u0422\u0440\u0435\u043d\u0434\u044b \u0441\u043e\u0445\u0440\u0430\u043d\u0435\u043d\u044b: " + path.getFileName());
+                statusLabel.setText("\u0422\u0440\u0435\u043d\u0434\u044b \u0441\u043e\u0445\u0440\u0430\u043d\u0435\u043d\u044b: " + path.getFileName());
             } catch (IOException ex) {
-                JOptionPane.showMessageDialog(this, "Не удалось сохранить тренды: " + ex.getMessage(), "Ошибка", JOptionPane.ERROR_MESSAGE);
+                JOptionPane.showMessageDialog(this, "\u041d\u0435 \u0443\u0434\u0430\u043b\u043e\u0441\u044c \u0441\u043e\u0445\u0440\u0430\u043d\u0438\u0442\u044c \u0442\u0440\u0435\u043d\u0434\u044b: " + ex.getMessage(), "\u041e\u0448\u0438\u0431\u043a\u0430", JOptionPane.ERROR_MESSAGE);
             }
         }
     }
@@ -447,11 +407,11 @@ public class MainWindow extends JFrame implements SimulationListener {
             try {
                 TrendCollector loaded = TrendFile.load(path);
                 replaceTrendCollector(loaded);
-                eventsPanel.addMessage("Тренды загружены: " + path.getFileName());
-                statusLabel.setText("Тренды загружены: " + path.getFileName());
+                eventsPanel.addMessage("\u0422\u0440\u0435\u043d\u0434\u044b \u0437\u0430\u0433\u0440\u0443\u0436\u0435\u043d\u044b: " + path.getFileName());
+                statusLabel.setText("\u0422\u0440\u0435\u043d\u0434\u044b \u0437\u0430\u0433\u0440\u0443\u0436\u0435\u043d\u044b: " + path.getFileName());
                 graphPanel.repaint();
             } catch (Exception ex) {
-                JOptionPane.showMessageDialog(this, "Не удалось загрузить тренды: " + ex.getMessage(), "Ошибка", JOptionPane.ERROR_MESSAGE);
+                JOptionPane.showMessageDialog(this, "\u041d\u0435 \u0443\u0434\u0430\u043b\u043e\u0441\u044c \u0437\u0430\u0433\u0440\u0443\u0437\u0438\u0442\u044c \u0442\u0440\u0435\u043d\u0434\u044b: " + ex.getMessage(), "\u041e\u0448\u0438\u0431\u043a\u0430", JOptionPane.ERROR_MESSAGE);
             }
         }
     }
@@ -465,12 +425,12 @@ public class MainWindow extends JFrame implements SimulationListener {
             try {
                 List<RocketState> states = readStatesFromCsv(path);
                 if (states.isEmpty()) {
-                    JOptionPane.showMessageDialog(this, "В CSV нет данных.", "CSV", JOptionPane.INFORMATION_MESSAGE);
+                    JOptionPane.showMessageDialog(this, "\u0412 CSV \u043d\u0435\u0442 \u0434\u0430\u043d\u043d\u044b\u0445.", "CSV", JOptionPane.INFORMATION_MESSAGE);
                     return;
                 }
                 loadStatesAsTrend(states, "CSV " + path.getFileName());
             } catch (Exception ex) {
-                JOptionPane.showMessageDialog(this, "Не удалось загрузить CSV: " + ex.getMessage(), "Ошибка", JOptionPane.ERROR_MESSAGE);
+                JOptionPane.showMessageDialog(this, "\u041d\u0435 \u0443\u0434\u0430\u043b\u043e\u0441\u044c \u0437\u0430\u0433\u0440\u0443\u0437\u0438\u0442\u044c CSV: " + ex.getMessage(), "\u041e\u0448\u0438\u0431\u043a\u0430", JOptionPane.ERROR_MESSAGE);
             }
         }
     }
@@ -517,9 +477,9 @@ public class MainWindow extends JFrame implements SimulationListener {
         rocketView.updateState(last);
         graphPanel.repaint();
         rocketView.repaint();
-        eventsPanel.addMessage("Загружены данные: " + source + " (" + states.size() + " точек)");
-        statusLabel.setText("Загружены данные: " + source);
-        phaseLabel.setText("Фаза: загруженные данные");
+        eventsPanel.addMessage("\u0417\u0430\u0433\u0440\u0443\u0436\u0435\u043d\u044b \u0434\u0430\u043d\u043d\u044b\u0435: " + source + " (" + states.size() + " \u0442\u043e\u0447\u0435\u043a)");
+        statusLabel.setText("\u0417\u0430\u0433\u0440\u0443\u0436\u0435\u043d\u044b \u0434\u0430\u043d\u043d\u044b\u0435: " + source);
+        phaseLabel.setText("\u0424\u0430\u0437\u0430: \u0437\u0430\u0433\u0440\u0443\u0436\u0435\u043d\u043d\u044b\u0435 \u0434\u0430\u043d\u043d\u044b\u0435");
     }
 
     private void replaceTrendCollector(TrendCollector loaded) {
@@ -552,14 +512,90 @@ public class MainWindow extends JFrame implements SimulationListener {
         }
     }
 
-    private void styleCheck(javax.swing.JCheckBox check) {
-        check.setOpaque(false);
-        check.setForeground(TEXT);
-        check.setFont(check.getFont().deriveFont(Font.PLAIN, 12f));
+
+    private javax.swing.JMenuBar buildMenuBar() {
+        javax.swing.JMenuBar bar = new javax.swing.JMenuBar();
+        bar.setBackground(PANEL);
+        bar.setBorder(BorderFactory.createLineBorder(new Color(55, 72, 102)));
+
+        javax.swing.JMenu windows = new javax.swing.JMenu("\u041e\u043a\u043d\u0430");
+        windows.setForeground(TEXT);
+        javax.swing.JMenuItem graphsItem = new javax.swing.JMenuItem("\u0413\u0440\u0430\u0444\u0438\u043a\u0438...");
+        javax.swing.JMenuItem telemetryItem = new javax.swing.JMenuItem("\u0422\u0435\u043b\u0435\u043c\u0435\u0442\u0440\u0438\u044f...");
+        javax.swing.JMenuItem eventsItem = new javax.swing.JMenuItem("\u0416\u0443\u0440\u043d\u0430\u043b \u0441\u043e\u0431\u044b\u0442\u0438\u0439...");
+        graphsItem.addActionListener(e -> openGraphsWindow());
+        telemetryItem.addActionListener(e -> openTelemetryWindow());
+        eventsItem.addActionListener(e -> openEventsWindow());
+        javax.swing.JMenuItem testsItem = new javax.swing.JMenuItem("\u0422\u0435\u0441\u0442\u0438\u0440\u043e\u0432\u0430\u043d\u0438\u0435 \u0438 JNI...");
+        testsItem.addActionListener(e -> openTestsWindow());
+        windows.add(graphsItem);
+        windows.add(telemetryItem);
+        windows.add(eventsItem);
+        windows.addSeparator();
+        windows.add(testsItem);
+
+        javax.swing.JMenu data = new javax.swing.JMenu("\u0414\u0430\u043d\u043d\u044b\u0435");
+        data.setForeground(TEXT);
+        javax.swing.JMenuItem saveCsv = new javax.swing.JMenuItem("\u0421\u043e\u0445\u0440\u0430\u043d\u0438\u0442\u044c CSV...");
+        javax.swing.JMenuItem loadCsv = new javax.swing.JMenuItem("\u0417\u0430\u0433\u0440\u0443\u0437\u0438\u0442\u044c CSV...");
+        javax.swing.JMenuItem saveDb = new javax.swing.JMenuItem("\u0421\u043e\u0445\u0440\u0430\u043d\u0438\u0442\u044c \u0432 \u0411\u0414...");
+        javax.swing.JMenuItem loadDb = new javax.swing.JMenuItem("\u0417\u0430\u0433\u0440\u0443\u0437\u0438\u0442\u044c \u0438\u0437 \u0411\u0414...");
+        javax.swing.JMenuItem saveTrend = new javax.swing.JMenuItem("\u0421\u043e\u0445\u0440\u0430\u043d\u0438\u0442\u044c \u0442\u0440\u0435\u043d\u0434\u044b (bin)...");
+        javax.swing.JMenuItem loadTrend = new javax.swing.JMenuItem("\u0417\u0430\u0433\u0440\u0443\u0437\u0438\u0442\u044c \u0442\u0440\u0435\u043d\u0434\u044b (bin)...");
+        saveCsv.addActionListener(e -> saveCsv());
+        loadCsv.addActionListener(e -> loadCsv());
+        saveDb.addActionListener(e -> saveDb());
+        loadDb.addActionListener(e -> loadDb());
+        saveTrend.addActionListener(e -> saveTrends());
+        loadTrend.addActionListener(e -> loadTrends());
+        data.add(saveCsv);
+        data.add(loadCsv);
+        data.addSeparator();
+        data.add(saveDb);
+        data.add(loadDb);
+        data.addSeparator();
+        data.add(saveTrend);
+        data.add(loadTrend);
+
+        javax.swing.JMenu tools = new javax.swing.JMenu("\u0418\u043d\u0441\u0442\u0440\u0443\u043c\u0435\u043d\u0442\u044b");
+        tools.setForeground(TEXT);
+        javax.swing.JMenuItem bench = new javax.swing.JMenuItem("\u0421\u0440\u0430\u0432\u043d\u0438\u0442\u044c JNI/Java...");
+        javax.swing.JMenuItem testsTool = new javax.swing.JMenuItem("\u041e\u0442\u043a\u0440\u044b\u0442\u044c \u043e\u043a\u043d\u043e \u0442\u0435\u0441\u0442\u043e\u0432...");
+        bench.addActionListener(e -> runBenchmark());
+        testsTool.addActionListener(e -> openTestsWindow());
+        tools.add(bench);
+        tools.add(testsTool);
+
+        bar.add(windows);
+        bar.add(data);
+        bar.add(tools);
+        return bar;
     }
 
+    private void openTestsWindow() {
+        if (testsFrame != null && testsFrame.isDisplayable()) {
+            testsFrame.setExtendedState(JFrame.NORMAL);
+            testsFrame.toFront();
+            testsFrame.requestFocus();
+            return;
+        }
+        testsFrame = new TestsWindow();
+        testsFrame.setIconImages(getIconImages());
+        testsFrame.addWindowListener(new WindowAdapter() {
+            @Override
+            public void windowClosed(WindowEvent e) {
+                testsFrame = null;
+            }
+        });
+        testsFrame.setVisible(true);
+    }
     private void openGraphsWindow() {
-        graphWindowSeq++;
+        if (graphsFrame != null && graphsFrame.isDisplayable()) {
+            graphsFrame.setExtendedState(JFrame.NORMAL);
+            graphsFrame.toFront();
+            graphsFrame.requestFocus();
+            return;
+        }
         GraphPanel panel = new GraphPanel(trendCollector);
         panel.setSeriesVisible(showAltitudeCheck.isSelected(), showVelocityCheck.isSelected(), showMassCheck.isSelected());
         panel.setPeriodSeconds(((Number) periodSpinner.getValue()).doubleValue());
@@ -571,16 +607,15 @@ public class MainWindow extends JFrame implements SimulationListener {
         JCheckBox alt = new JCheckBox("Высота", showAltitudeCheck.isSelected());
         JCheckBox vel = new JCheckBox("Скорость", showVelocityCheck.isSelected());
         JCheckBox mass = new JCheckBox("Масса", showMassCheck.isSelected());
-        styleCheck(alt); styleCheck(vel); styleCheck(mass);
+        for (JCheckBox cb : new JCheckBox[]{alt, vel, mass}) { cb.setOpaque(false); cb.setForeground(TEXT); cb.setFont(cb.getFont().deriveFont(Font.PLAIN, 12f)); }
         JSpinner period = new JSpinner(new SpinnerNumberModel(((Number) periodSpinner.getValue()).doubleValue(), 0, 100000, 10));
         JSpinner n = new JSpinner(new SpinnerNumberModel(((Number) displayPointsSpinner.getValue()).intValue(), 20, 2000, 10));
         period.setPreferredSize(new Dimension(80, 28));
         n.setPreferredSize(new Dimension(80, 28));
-        JButton refresh = createButton("Обновить", new Color(70, 120, 160));
-        JButton applyMain = createButton("Взять из главного", new Color(90, 120, 90));
         JLabel pLbl = new JLabel("Период, с (0=всё)"); pLbl.setForeground(MUTED);
         JLabel nLbl = new JLabel("Точек N"); nLbl.setForeground(MUTED);
-        controls.add(alt); controls.add(vel); controls.add(mass); controls.add(pLbl); controls.add(period); controls.add(nLbl); controls.add(n); controls.add(refresh); controls.add(applyMain);
+        controls.add(new JLabel("Показать:"));
+        controls.add(alt); controls.add(vel); controls.add(mass); controls.add(pLbl); controls.add(period); controls.add(nLbl); controls.add(n);
         java.awt.event.ActionListener sync = e -> {
             panel.setSeriesVisible(alt.isSelected(), vel.isSelected(), mass.isSelected());
             panel.setPeriodSeconds(((Number) period.getValue()).doubleValue());
@@ -590,15 +625,6 @@ public class MainWindow extends JFrame implements SimulationListener {
         alt.addActionListener(sync); vel.addActionListener(sync); mass.addActionListener(sync);
         period.addChangeListener(e -> sync.actionPerformed(null));
         n.addChangeListener(e -> sync.actionPerformed(null));
-        refresh.addActionListener(sync);
-        applyMain.addActionListener(e -> {
-            alt.setSelected(showAltitudeCheck.isSelected());
-            vel.setSelected(showVelocityCheck.isSelected());
-            mass.setSelected(showMassCheck.isSelected());
-            period.setValue(((Number) periodSpinner.getValue()).doubleValue());
-            n.setValue(((Number) displayPointsSpinner.getValue()).intValue());
-            sync.actionPerformed(null);
-        });
 
         JPanel root = new JPanel(new BorderLayout(8, 8));
         root.setBackground(BG);
@@ -607,7 +633,7 @@ public class MainWindow extends JFrame implements SimulationListener {
         root.add(controls, BorderLayout.NORTH);
         root.add(panel, BorderLayout.CENTER);
 
-        JFrame frame = new JFrame("Графики #" + graphWindowSeq + " (общий контроллер)");
+        JFrame frame = new JFrame("Графики (общий контроллер)");
         frame.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
         frame.getContentPane().setBackground(BG);
         frame.setContentPane(root);
@@ -617,13 +643,22 @@ public class MainWindow extends JFrame implements SimulationListener {
             @Override
             public void windowClosed(WindowEvent e) {
                 extraGraphPanels.remove(panel);
+                if (graphsFrame == frame) {
+                    graphsFrame = null;
+                }
             }
         });
+        graphsFrame = frame;
         frame.setVisible(true);
     }
 
     private void openTelemetryWindow() {
-        telemetryWindowSeq++;
+        if (telemetryFrame != null && telemetryFrame.isDisplayable()) {
+            telemetryFrame.setExtendedState(JFrame.NORMAL);
+            telemetryFrame.toFront();
+            telemetryFrame.requestFocus();
+            return;
+        }
         TelemetryPanel panel = new TelemetryPanel();
         RocketState latest = controller.getLatestState();
         if (latest != null) {
@@ -642,7 +677,7 @@ public class MainWindow extends JFrame implements SimulationListener {
         JButton resetBtn = createButton("Сброс", new Color(120, 130, 150));
         pauseBtn.addActionListener(e -> controller.pause());
         resumeBtn.addActionListener(e -> controller.resume());
-        resetBtn.addActionListener(e -> { applyParameters(); settingsPanel.setInputsEnabled(true); });
+        resetBtn.addActionListener(e -> { if (applyParameters()) { settingsPanel.setInputsEnabled(true); } });
         JPanel controls = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 4));
         controls.setBackground(PANEL);
         JLabel info = new JLabel("Общий контроллер:");
@@ -659,7 +694,7 @@ public class MainWindow extends JFrame implements SimulationListener {
         root.add(controls, BorderLayout.NORTH);
         root.add(panel, BorderLayout.CENTER);
 
-        JFrame frame = new JFrame("Телеметрия #" + telemetryWindowSeq + " (общий контроллер)");
+        JFrame frame = new JFrame("Телеметрия (общий контроллер)");
         frame.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
         frame.setContentPane(root);
         frame.setSize(520, 420);
@@ -668,18 +703,27 @@ public class MainWindow extends JFrame implements SimulationListener {
             @Override
             public void windowClosed(WindowEvent e) {
                 controller.removeListener(listener);
+                if (telemetryFrame == frame) {
+                    telemetryFrame = null;
+                }
             }
         });
+        telemetryFrame = frame;
         frame.setVisible(true);
     }
 
     private void openEventsWindow() {
-        eventsWindowSeq++;
+        if (eventsFrame != null && eventsFrame.isDisplayable()) {
+            eventsFrame.setExtendedState(JFrame.NORMAL);
+            eventsFrame.toFront();
+            eventsFrame.requestFocus();
+            return;
+        }
         EventsPanel panel = new EventsPanel();
         panel.addMessages(eventsPanel.getMessages());
 
         JCheckBox autoScroll = new JCheckBox("Автопрокрутка", true);
-        styleCheck(autoScroll);
+        autoScroll.setOpaque(false); autoScroll.setForeground(TEXT); autoScroll.setFont(autoScroll.getFont().deriveFont(Font.PLAIN, 12f));
         JButton clear = createButton("Очистить окно", new Color(120, 100, 100));
         JTextField filter = new JTextField(16);
         filter.setToolTipText("Фильтр по тексту");
@@ -700,13 +744,13 @@ public class MainWindow extends JFrame implements SimulationListener {
                     shown++;
                 }
             }
-            status.setText((q.isEmpty() ? "Показаны все сообщения: " : "Фильтр: " + q + ", сообщений: ") + shown);
+            status.setText((q.isEmpty() ? "\u0417\u0430\u043f\u0438\u0441\u0435\u0439 \u0432 \u0436\u0443\u0440\u043d\u0430\u043b\u0435: " : "\u0424\u0438\u043b\u044c\u0442\u0440: " + q + ", \u043f\u043e\u043a\u0430\u0437\u0430\u043d\u043e: ") + shown);
         };
         clear.addActionListener(e -> { sourceMessages.clear(); render.run(); });
         applyFilter.addActionListener(e -> render.run());
         filter.addActionListener(e -> render.run());
         showAll.addActionListener(e -> { filter.setText(""); render.run(); });
-        autoScroll.addActionListener(e -> { panel.setAutoScroll(autoScroll.isSelected()); status.setText(autoScroll.isSelected() ? "Автопрокрутка включена" : "Автопрокрутка выключена"); });
+        autoScroll.addActionListener(e -> { panel.setAutoScroll(autoScroll.isSelected()); status.setText(autoScroll.isSelected() ? "\u0410\u0432\u0442\u043e\u043f\u0440\u043e\u043a\u0440\u0443\u0442\u043a\u0430 \u0432\u043a\u043b\u044e\u0447\u0435\u043d\u0430" : "\u0410\u0432\u0442\u043e\u043f\u0440\u043e\u043a\u0440\u0443\u0442\u043a\u0430 \u0432\u044b\u043a\u043b\u044e\u0447\u0435\u043d\u0430"); });
         render.run();
 
         JPanel controls = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 4));
@@ -736,7 +780,7 @@ public class MainWindow extends JFrame implements SimulationListener {
         };
         controller.addListener(listener);
 
-        JFrame window = new JFrame("Журнал событий #" + eventsWindowSeq + " (общий контроллер)");
+        JFrame window = new JFrame("Журнал событий (общий контроллер)");
         exportWindow.addActionListener(e -> {
             JFileChooser chooser = new JFileChooser();
             chooser.setSelectedFile(new File("events_window.csv"));
@@ -762,10 +806,15 @@ public class MainWindow extends JFrame implements SimulationListener {
             @Override
             public void windowClosed(WindowEvent e) {
                 controller.removeListener(listener);
+                if (eventsFrame == window) {
+                    eventsFrame = null;
+                }
             }
         });
+        eventsFrame = window;
         window.setVisible(true);
     }
+
     private void runBenchmark() {
         benchmarkButton.setEnabled(false);
         statusLabel.setText("Выполняется сравнение производительности...");
@@ -779,21 +828,6 @@ public class MainWindow extends JFrame implements SimulationListener {
                 JOptionPane.showMessageDialog(this, result, "JNI / Java", JOptionPane.INFORMATION_MESSAGE);
             });
         }, "benchmark-thread").start();
-    }
-
-    private JFrame createAuxWindow(String title, JPanel panel, int w, int h) {
-        JFrame frame = new JFrame(title);
-        frame.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
-        frame.getContentPane().setBackground(BG);
-        JPanel root = new JPanel(new BorderLayout());
-        root.setBackground(BG);
-        root.setBorder(new EmptyBorder(10, 10, 10, 10));
-        stylePanel(panel);
-        root.add(panel, BorderLayout.CENTER);
-        frame.setContentPane(root);
-        frame.setSize(w, h);
-        frame.setLocationRelativeTo(this);
-        return frame;
     }
 
     @Override

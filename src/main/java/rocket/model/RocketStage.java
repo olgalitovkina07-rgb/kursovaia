@@ -9,8 +9,14 @@ public class RocketStage {
     private boolean separated;
 
     public RocketStage(String name, double dryMass, double initialFuelMass, double thrust) {
-        if (dryMass <= 0 || initialFuelMass <= 0 || thrust <= 0) {
-            throw new IllegalArgumentException("Параметры ступени должны быть > 0");
+        if (dryMass <= 0) {
+            throw new IllegalArgumentException(name + ": \u0441\u0443\u0445\u0430\u044f \u043c\u0430\u0441\u0441\u0430 \u0434\u043e\u043b\u0436\u043d\u0430 \u0431\u044b\u0442\u044c > 0 \u043a\u0433 (\u0441\u0435\u0439\u0447\u0430\u0441: " + dryMass + ")");
+        }
+        if (initialFuelMass <= 0) {
+            throw new IllegalArgumentException(name + ": \u043c\u0430\u0441\u0441\u0430 \u0442\u043e\u043f\u043b\u0438\u0432\u0430 \u0434\u043e\u043b\u0436\u043d\u0430 \u0431\u044b\u0442\u044c > 0 \u043a\u0433 (\u0441\u0435\u0439\u0447\u0430\u0441: " + initialFuelMass + ")");
+        }
+        if (thrust <= 0) {
+            throw new IllegalArgumentException(name + ": \u0442\u044f\u0433\u0430 \u0434\u043e\u043b\u0436\u043d\u0430 \u0431\u044b\u0442\u044c > 0 \u041d (\u0441\u0435\u0439\u0447\u0430\u0441: " + thrust + ")");
         }
         this.name = name;
         this.dryMass = dryMass;

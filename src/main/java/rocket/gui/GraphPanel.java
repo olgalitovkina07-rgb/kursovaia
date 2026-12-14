@@ -71,7 +71,7 @@ public class GraphPanel extends JPanel {
         setBackground(BG);
         setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createLineBorder(new Color(55, 72, 102)),
-                BorderFactory.createTitledBorder(BorderFactory.createEmptyBorder(4, 4, 4, 4), "Графики полета")));
+                BorderFactory.createTitledBorder(BorderFactory.createEmptyBorder(4, 4, 4, 4), "\u0413\u0440\u0430\u0444\u0438\u043a\u0438 \u043f\u043e\u043b\u0451\u0442\u0430")));
         styleTitledBorder(this, TEXT, getFont().deriveFont(Font.BOLD, 13f));
     }
 
@@ -162,14 +162,14 @@ public class GraphPanel extends JPanel {
         g2.fillRect(0, 0, w, h);
 
         java.util.ArrayList<Series> series = new java.util.ArrayList<>();
-        if (showAltitude) series.add(new Series("Высота, м", collector.getAltitude(), new Color(90, 190, 255)));
-        if (showVelocity) series.add(new Series("Скорость, м/с", collector.getVelocity(), new Color(120, 220, 120)));
-        if (showMass) series.add(new Series("Масса, кг", collector.getMass(), new Color(255, 170, 90)));
+        if (showAltitude) series.add(new Series("\u0412\u044b\u0441\u043e\u0442\u0430, \u043c", collector.getAltitude(), new Color(90, 190, 255)));
+        if (showVelocity) series.add(new Series("\u0421\u043a\u043e\u0440\u043e\u0441\u0442\u044c, \u043c/\u0441", collector.getVelocity(), new Color(120, 220, 120)));
+        if (showMass) series.add(new Series("\u041c\u0430\u0441\u0441\u0430, \u043a\u0433", collector.getMass(), new Color(255, 170, 90)));
 
         if (series.isEmpty()) {
             g2.setColor(MUTED);
             g2.setFont(g2.getFont().deriveFont(Font.PLAIN, 13f));
-            g2.drawString("Выберите хотя бы один параметр тренда", 20, 50);
+            g2.drawString("\u0412\u044b\u0431\u0435\u0440\u0438\u0442\u0435 \u0445\u043e\u0442\u044f \u0431\u044b \u043e\u0434\u0438\u043d \u043f\u0430\u0440\u0430\u043c\u0435\u0442\u0440 \u0433\u0440\u0430\u0444\u0438\u043a\u0430", 20, 50);
             g2.dispose();
             return;
         }
@@ -241,7 +241,7 @@ public class GraphPanel extends JPanel {
         if (points.size() < 2) {
             g2.setColor(MUTED);
             g2.setFont(g2.getFont().deriveFont(Font.PLAIN, 11f));
-            g2.drawString("нет данных", x + 10, y + height / 2);
+            g2.drawString("\u041d\u0435\u0442 \u0434\u0430\u043d\u043d\u044b\u0445", x + 10, y + height / 2);
             return;
         }
 
@@ -275,7 +275,7 @@ public class GraphPanel extends JPanel {
         g2.setFont(g2.getFont().deriveFont(Font.PLAIN, 10f));
         g2.drawString(String.format("%.0f", maxV), x + 4, y + 12);
         g2.drawString(String.format("%.0f", minV), x + 4, y + height - 4);
-        g2.drawString(String.format("t=%.0fс", maxT), x + width - 42, y + height - 4);
+        g2.drawString(String.format("t=%.0f\u0441", maxT), x + width - 42, y + height - 4);
     }
 
     private static void styleTitledBorder(JComponent c, Color color, Font font) {

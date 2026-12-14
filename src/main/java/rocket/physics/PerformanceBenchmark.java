@@ -35,10 +35,10 @@ public final class PerformanceBenchmark {
         }
 
         String mode = RocketNative.isLoaded()
-                ? "JNI-библиотека загружена (реальный вызов native)"
-                : "JNI-библиотека не найдена (в RocketNative используется Java-fallback)";
+                ? "JNI-\u0431\u0438\u0431\u043b\u0438\u043e\u0442\u0435\u043a\u0430 \u0437\u0430\u0433\u0440\u0443\u0436\u0435\u043d\u0430 (\u043d\u0430\u0442\u0438\u0432\u043d\u044b\u0439 \u0440\u0430\u0441\u0447\u0451\u0442)"
+                : "JNI-\u0431\u0438\u0431\u043b\u0438\u043e\u0442\u0435\u043a\u0430 \u043d\u0435 \u0437\u0430\u0433\u0440\u0443\u0436\u0435\u043d\u0430 (\u0438\u0441\u043f\u043e\u043b\u044c\u0437\u043e\u0432\u0430\u043d Java-fallback)";
         return String.format(
-                "Сравнение производительности (%d итераций): Java = %.2f мс, JNI/fallback = %.2f мс. %s",
+                "\u0421\u0440\u0430\u0432\u043d\u0435\u043d\u0438\u0435 \u0443\u0441\u043a\u043e\u0440\u0435\u043d\u0438\u044f (%d \u0438\u0442\u0435\u0440\u0430\u0446\u0438\u0439): Java = %.2f \u043c\u0441, JNI/fallback = %.2f \u043c\u0441. %s",
                 ITERATIONS, javaNs / 1_000_000.0, nativeNs / 1_000_000.0, mode);
     }
 

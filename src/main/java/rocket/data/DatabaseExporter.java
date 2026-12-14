@@ -117,7 +117,7 @@ public class DatabaseExporter {
                 }
             }
         }
-        throw new SQLException("Не удалось создать запись прогона");
+        throw new SQLException("Не удалось получить идентификатор прогона");
     }
 
     private void insertStates(Connection connection, long runId, Iterable<RocketState> states) throws SQLException {

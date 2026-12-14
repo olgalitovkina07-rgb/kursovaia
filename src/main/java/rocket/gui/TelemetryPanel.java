@@ -44,30 +44,30 @@ public class TelemetryPanel extends JPanel {
     public TelemetryPanel() {
         setOpaque(true);
         setBackground(PANEL);
-        setBorder(BorderFactory.createTitledBorder(BorderFactory.createLineBorder(new Color(70, 90, 125)), "Телеметрия"));
+        setBorder(BorderFactory.createTitledBorder(BorderFactory.createLineBorder(new Color(70, 90, 125)), "\u0422\u0435\u043b\u0435\u043c\u0435\u0442\u0440\u0438\u044f"));
         styleTitledBorder(this, TEXT, getFont().deriveFont(Font.BOLD, 13f));
         setLayout(new BorderLayout(6, 6));
 
-        availableMetrics.add("Время");
-        availableMetrics.add("Высота");
-        availableMetrics.add("Скорость");
-        availableMetrics.add("Ускорение");
-        availableMetrics.add("Общая масса");
-        availableMetrics.add("Топливо активной ступени");
-        availableMetrics.add("Активная ступень");
-        availableMetrics.add("Оставшихся ступеней");
+        availableMetrics.add("\u0412\u0440\u0435\u043c\u044f");
+        availableMetrics.add("\u0412\u044b\u0441\u043e\u0442\u0430");
+        availableMetrics.add("\u0421\u043a\u043e\u0440\u043e\u0441\u0442\u044c");
+        availableMetrics.add("\u0423\u0441\u043a\u043e\u0440\u0435\u043d\u0438\u0435");
+        availableMetrics.add("\u041e\u0431\u0449\u0430\u044f \u043c\u0430\u0441\u0441\u0430");
+        availableMetrics.add("\u0422\u043e\u043f\u043b\u0438\u0432\u043e \u0430\u043a\u0442\u0438\u0432\u043d\u043e\u0439 \u0441\u0442\u0443\u043f\u0435\u043d\u0438");
+        availableMetrics.add("\u0410\u043a\u0442\u0438\u0432\u043d\u0430\u044f \u0441\u0442\u0443\u043f\u0435\u043d\u044c");
+        availableMetrics.add("\u041e\u0441\u0442\u0430\u043b\u043e\u0441\u044c \u0441\u0442\u0443\u043f\u0435\u043d\u0435\u0439");
         for (String metric : availableMetrics) {
             metricSelector.addItem(metric);
         }
 
         JPanel controls = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 0));
         controls.setOpaque(false);
-        JLabel hint = new JLabel("Показатели:");
+        JLabel hint = new JLabel("\u041f\u043e\u043a\u0430\u0437\u0430\u0442\u0435\u043b\u044c:");
         hint.setForeground(MUTED);
         hint.setFont(hint.getFont().deriveFont(Font.PLAIN, 12f));
-        JButton addButton = smallButton("Добавить");
-        JButton removeButton = smallButton("Убрать");
-        metricSelector.setPreferredSize(new Dimension(180, 28));
+        JButton addButton = smallButton("\u0414\u043e\u0431\u0430\u0432\u0438\u0442\u044c");
+        JButton removeButton = smallButton("\u0423\u0431\u0440\u0430\u0442\u044c");
+        metricSelector.setPreferredSize(new Dimension(220, 28));
         controls.add(hint);
         controls.add(metricSelector);
         controls.add(addButton);
@@ -228,15 +228,15 @@ public class TelemetryPanel extends JPanel {
     }
 
     public void update(RocketState state) {
-        setValue("Время", String.format("%.2f s", state.getTime()));
-        setValue("Высота", String.format("%.2f m", state.getAltitude()));
-        setValue("Скорость", String.format("%.2f m/s", state.getVelocity()));
-        setValue("Ускорение", String.format("%.2f m/s^2", state.getAcceleration()));
-        setValue("Общая масса", String.format("%.2f kg", state.getTotalMass()));
-        setValue("Топливо активной ступени", String.format("%.2f kg", state.getCurrentStageFuel()));
-        setValue("Активная ступень", state.getActiveStageIndex() <= 0 ? "нет" : String.valueOf(state.getActiveStageIndex()));
-        setValue("Оставшихся ступеней", String.valueOf(state.getStagesLeft()));
-        JLabel stage = valueLabels.get("Активная ступень");
+        setValue("\u0412\u0440\u0435\u043c\u044f", String.format("%.2f \u0441", state.getTime()));
+        setValue("\u0412\u044b\u0441\u043e\u0442\u0430", String.format("%.2f \u043c", state.getAltitude()));
+        setValue("\u0421\u043a\u043e\u0440\u043e\u0441\u0442\u044c", String.format("%.2f \u043c/\u0441", state.getVelocity()));
+        setValue("\u0423\u0441\u043a\u043e\u0440\u0435\u043d\u0438\u0435", String.format("%.2f \u043c/\u0441^2", state.getAcceleration()));
+        setValue("\u041e\u0431\u0449\u0430\u044f \u043c\u0430\u0441\u0441\u0430", String.format("%.2f \u043a\u0433", state.getTotalMass()));
+        setValue("\u0422\u043e\u043f\u043b\u0438\u0432\u043e \u0430\u043a\u0442\u0438\u0432\u043d\u043e\u0439 \u0441\u0442\u0443\u043f\u0435\u043d\u0438", String.format("%.2f \u043a\u0433", state.getCurrentStageFuel()));
+        setValue("\u0410\u043a\u0442\u0438\u0432\u043d\u0430\u044f \u0441\u0442\u0443\u043f\u0435\u043d\u044c", state.getActiveStageIndex() <= 0 ? "\u043d\u0435\u0442" : String.valueOf(state.getActiveStageIndex()));
+        setValue("\u041e\u0441\u0442\u0430\u043b\u043e\u0441\u044c \u0441\u0442\u0443\u043f\u0435\u043d\u0435\u0439", String.valueOf(state.getStagesLeft()));
+        JLabel stage = valueLabels.get("\u0410\u043a\u0442\u0438\u0432\u043d\u0430\u044f \u0441\u0442\u0443\u043f\u0435\u043d\u044c");
         if (stage != null) {
             stage.setForeground(state.getActiveStageIndex() > 0 ? ACCENT : TEXT);
         }
@@ -274,4 +274,3 @@ public class TelemetryPanel extends JPanel {
         }
     }
 }
-
