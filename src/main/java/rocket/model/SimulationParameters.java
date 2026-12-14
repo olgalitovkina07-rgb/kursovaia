@@ -17,16 +17,16 @@ public class SimulationParameters {
 
     public SimulationParameters(double gravity, double timeStep, double maxTime, double specificImpulse) {
         if (gravity <= 0) {
-            throw new IllegalArgumentException("g \u0434\u043e\u043b\u0436\u043d\u0430 \u0431\u044b\u0442\u044c > 0 \u043c/\u0441\u00b2 (\u0441\u0435\u0439\u0447\u0430\u0441: " + gravity + ")");
+            throw new IllegalArgumentException("g должна быть > 0 м/с² (сейчас: " + gravity + ")");
         }
         if (timeStep <= 0) {
-            throw new IllegalArgumentException("\u0428\u0430\u0433 \u0432\u0440\u0435\u043c\u0435\u043d\u0438 dt \u0434\u043e\u043b\u0436\u0435\u043d \u0431\u044b\u0442\u044c > 0 \u0441 (\u0441\u0435\u0439\u0447\u0430\u0441: " + timeStep + ")");
+            throw new IllegalArgumentException("Шаг времени dt должен быть > 0 с (сейчас: " + timeStep + ")");
         }
         if (maxTime <= 0) {
-            throw new IllegalArgumentException("\u041c\u0430\u043a\u0441\u0438\u043c\u0430\u043b\u044c\u043d\u043e\u0435 \u0432\u0440\u0435\u043c\u044f \u0434\u043e\u043b\u0436\u043d\u043e \u0431\u044b\u0442\u044c > 0 \u0441 (\u0441\u0435\u0439\u0447\u0430\u0441: " + maxTime + ")");
+            throw new IllegalArgumentException("Максимальное время должно быть > 0 с (сейчас: " + maxTime + ")");
         }
         if (specificImpulse <= 0) {
-            throw new IllegalArgumentException("Isp (\u0442\u044f\u0433\u0430 \u043d\u0430 1 \u043a\u0433/\u0441) \u0434\u043e\u043b\u0436\u0435\u043d \u0431\u044b\u0442\u044c > 0 \u041d (\u0441\u0435\u0439\u0447\u0430\u0441: " + specificImpulse + ")");
+            throw new IllegalArgumentException("Isp (тяга на 1 кг/с) должен быть > 0 Н (сейчас: " + specificImpulse + ")");
         }
         this.gravity = gravity;
         this.timeStep = timeStep;
@@ -51,7 +51,7 @@ public class SimulationParameters {
     }
 
     /**
-     * \u0420\u0430\u0441\u0445\u043e\u0434 \u0442\u043e\u043f\u043b\u0438\u0432\u0430 (\u043a\u0433/\u0441) = \u0442\u044f\u0433\u0430 (\u041d) / \u043f\u043e\u043a\u0430\u0437\u0430\u0442\u0435\u043b\u044c \u0442\u044f\u0433\u0438 (\u041d \u043d\u0430 1 \u043a\u0433/\u0441).
+     * Расход топлива (кг/с) = тяга (Н) / показатель тяги (Н на 1 кг/с).
      */
     public double fuelMassFlowRate(double thrustNewtons) {
         return thrustNewtons / specificImpulse;

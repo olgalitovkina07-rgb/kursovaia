@@ -48,7 +48,7 @@ public class EventsPanel extends JPanel {
     }
 
     public void addSeparation(StageSeparationEvent event) {
-        addMessage(String.format("t=%.2f \u0441: \u043e\u0442\u0434\u0435\u043b\u0435\u043d\u0430 %s (h=%.1f \u043c, v=%.1f \u043c/\u0441)",
+        addMessage(String.format("t=%.2f с: отделена %s (h=%.1f м, v=%.1f м/с)",
                 event.getTime(), event.getStageName(), event.getAltitude(), event.getVelocity()));
     }
 

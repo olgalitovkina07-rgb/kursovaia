@@ -19,10 +19,10 @@ public class Rocket {
 
     public Rocket(List<RocketStage> stages, double payloadMass) {
         if (stages == null || stages.size() != 3) {
-            throw new IllegalArgumentException("\u0420\u0430\u043a\u0435\u0442\u0430 \u0434\u043e\u043b\u0436\u043d\u0430 \u0441\u043e\u0434\u0435\u0440\u0436\u0430\u0442\u044c \u0440\u043e\u0432\u043d\u043e 3 \u0441\u0442\u0443\u043f\u0435\u043d\u0438");
+            throw new IllegalArgumentException("Ракета должна содержать ровно 3 ступени");
         }
         if (Double.isNaN(payloadMass) || Double.isInfinite(payloadMass) || payloadMass < 0) {
-            throw new IllegalArgumentException("\u041c\u0430\u0441\u0441\u0430 \u043f\u043e\u043b\u0435\u0437\u043d\u043e\u0439 \u043d\u0430\u0433\u0440\u0443\u0437\u043a\u0438 \u0434\u043e\u043b\u0436\u043d\u0430 \u0431\u044b\u0442\u044c >= 0 \u043a\u0433 (\u0441\u0435\u0439\u0447\u0430\u0441: " + payloadMass + ")");
+            throw new IllegalArgumentException("Масса полезной нагрузки должна быть >= 0 кг (сейчас: " + payloadMass + ")");
         }
         this.stages = new ArrayList<>(stages);
         this.payloadMass = payloadMass;
@@ -81,14 +81,13 @@ public class Rocket {
         for (RocketStage stage : stages) {
             remainingMass += stage.getInitialTotalMass();
         }
-        for (int i = 0; i < stages.size(); i++) {
-            RocketStage stage = stages.get(i);
+        for (RocketStage stage : stages) {
             double weight = remainingMass * gravity;
             if (stage.getThrust() <= weight) {
                 throw new IllegalArgumentException(stage.getName()
-                        + ": \u0442\u044f\u0433\u0430 \u0434\u043e\u043b\u0436\u043d\u0430 \u0431\u044b\u0442\u044c \u0431\u043e\u043b\u044c\u0448\u0435 \u0432\u0435\u0441\u0430 \u043e\u0441\u0442\u0430\u0432\u0448\u0435\u0439\u0441\u044f \u0440\u0430\u043a\u0435\u0442\u044b. "
-                        + "\u0422\u044f\u0433\u0430=" + format(stage.getThrust()) + " \u041d, \u0432\u0435\u0441=" + format(weight)
-                        + " \u041d (\u043e\u0441\u0442\u0430\u0432\u0448\u0430\u044f\u0441\u044f \u043c\u0430\u0441\u0441\u0430=" + format(remainingMass) + " \u043a\u0433, g=" + format(gravity) + ")");
+                        + ": тяга должна быть больше веса оставшейся ракеты. "
+                        + "Тяга=" + format(stage.getThrust()) + " Н, вес=" + format(weight)
+                        + " Н (оставшаяся масса=" + format(remainingMass) + " кг, g=" + format(gravity) + ")");
             }
             remainingMass -= stage.getInitialTotalMass();
         }

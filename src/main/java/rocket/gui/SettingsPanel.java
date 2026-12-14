@@ -34,12 +34,12 @@ public class SettingsPanel extends JPanel {
     private final JSpinner gravitySpinner;
     private final JSpinner dtSpinner;
     private final JSpinner ispSpinner;
-    private final JButton applyButton = new JButton("\u041f\u0440\u0438\u043c\u0435\u043d\u0438\u0442\u044c \u043f\u0430\u0440\u0430\u043c\u0435\u0442\u0440\u044b");
+    private final JButton applyButton = new JButton("Применить параметры");
 
     public SettingsPanel() {
         setOpaque(true);
         setBackground(PANEL);
-        setBorder(BorderFactory.createTitledBorder(BorderFactory.createLineBorder(new Color(70, 90, 125)), "\u041f\u0430\u0440\u0430\u043c\u0435\u0442\u0440\u044b \u0437\u0430\u043f\u0443\u0441\u043a\u0430"));
+        setBorder(BorderFactory.createTitledBorder(BorderFactory.createLineBorder(new Color(70, 90, 125)), "Параметры запуска"));
         setLayout(new GridBagLayout());
         styleTitledBorder(this, TEXT, getFont().deriveFont(Font.BOLD, 13f));
 
@@ -47,9 +47,9 @@ public class SettingsPanel extends JPanel {
         c.insets = new Insets(4, 6, 4, 6);
         c.fill = GridBagConstraints.HORIZONTAL;
 
-        c.gridx = 1; c.gridy = 0; add(label("\u0421\u0443\u0445\u0430\u044f \u043c\u0430\u0441\u0441\u0430, \u043a\u0433"), c);
-        c.gridx = 2; add(label("\u0422\u043e\u043f\u043b\u0438\u0432\u043e, \u043a\u0433"), c);
-        c.gridx = 3; add(label("\u0422\u044f\u0433\u0430, \u041d"), c);
+        c.gridx = 1; c.gridy = 0; add(label("Сухая масса, кг"), c);
+        c.gridx = 2; add(label("Топливо, кг"), c);
+        c.gridx = 3; add(label("Тяга, Н"), c);
 
         double[] defDry = {12000, 5000, 2000};
         double[] defFuel = {70000, 30000, 10000};
@@ -58,7 +58,7 @@ public class SettingsPanel extends JPanel {
         for (int i = 0; i < 3; i++) {
             c.gridy = i + 1;
             c.gridx = 0;
-            add(label("\u0421\u0442\u0443\u043f\u0435\u043d\u044c " + (i + 1)), c);
+            add(label("Ступень " + (i + 1)), c);
             dryMass[i] = styledSpinner(new JSpinner(new SpinnerNumberModel(defDry[i], 100, 1_000_000, 100)));
             fuelMass[i] = styledSpinner(new JSpinner(new SpinnerNumberModel(defFuel[i], 100, 5_000_000, 100)));
             thrust[i] = styledSpinner(new JSpinner(new SpinnerNumberModel(defThrust[i], 1000, 50_000_000, 1000)));
@@ -67,17 +67,17 @@ public class SettingsPanel extends JPanel {
             c.gridx = 3; add(thrust[i], c);
         }
 
-        c.gridy = 4; c.gridx = 0; add(label("g, \u043c/\u0441\u00b2"), c);
+        c.gridy = 4; c.gridx = 0; add(label("g, м/с²"), c);
         gravitySpinner = styledSpinner(new JSpinner(new SpinnerNumberModel(SimulationParameters.DEFAULT_G, 0.1, 30.0, 0.1)));
         c.gridx = 1; add(gravitySpinner, c);
-        c.gridx = 2; add(label("\u0428\u0430\u0433 dt, \u0441"), c);
+        c.gridx = 2; add(label("Шаг dt, с"), c);
         dtSpinner = styledSpinner(new JSpinner(new SpinnerNumberModel(SimulationParameters.DEFAULT_DT, 0.01, 1.0, 0.01)));
         c.gridx = 3; add(dtSpinner, c);
 
-        c.gridy = 5; c.gridx = 0; add(label("\u041c\u0430\u0441\u0441\u0430 \u041f\u041d, \u043a\u0433"), c);
+        c.gridy = 5; c.gridx = 0; add(label("Масса ПН, кг"), c);
         payloadSpinner = styledSpinner(new JSpinner(new SpinnerNumberModel(1000.0, 0.0, 1_000_000.0, 50.0)));
         c.gridx = 1; add(payloadSpinner, c);
-        c.gridx = 2; add(label("\u0422\u044f\u0433\u0430 \u043d\u0430 1 \u043a\u0433/\u0441 (Isp), \u041d"), c);
+        c.gridx = 2; add(label("Тяга на 1 кг/с (Isp), Н"), c);
         ispSpinner = styledSpinner(new JSpinner(new SpinnerNumberModel(SimulationParameters.DEFAULT_SPECIFIC_IMPULSE, 100, 20000, 100)));
         c.gridx = 3; add(ispSpinner, c);
 
@@ -122,25 +122,25 @@ public class SettingsPanel extends JPanel {
         List<RocketStage> stages = new ArrayList<>();
         for (int i = 0; i < 3; i++) {
             stages.add(new RocketStage(
-                    "\u0421\u0442\u0443\u043f\u0435\u043d\u044c " + (i + 1),
-                    readDouble(dryMass[i], "\u0421\u0443\u0445\u0430\u044f \u043c\u0430\u0441\u0441\u0430, \u0441\u0442\u0443\u043f\u0435\u043d\u044c " + (i + 1), 100, 1_000_000, "\u043a\u0433"),
-                    readDouble(fuelMass[i], "\u041c\u0430\u0441\u0441\u0430 \u0442\u043e\u043f\u043b\u0438\u0432\u0430, \u0441\u0442\u0443\u043f\u0435\u043d\u044c " + (i + 1), 100, 5_000_000, "\u043a\u0433"),
-                    readDouble(thrust[i], "\u0422\u044f\u0433\u0430, \u0441\u0442\u0443\u043f\u0435\u043d\u044c " + (i + 1), 1000, 50_000_000, "\u041d")
+                    "Ступень " + (i + 1),
+                    readDouble(dryMass[i], "Сухая масса, ступень " + (i + 1), 100, 1_000_000, "кг"),
+                    readDouble(fuelMass[i], "Масса топлива, ступень " + (i + 1), 100, 5_000_000, "кг"),
+                    readDouble(thrust[i], "Тяга, ступень " + (i + 1), 1000, 50_000_000, "Н")
             ));
         }
         return stages;
     }
 
     public double getPayloadMass() {
-        return readDouble(payloadSpinner, "\u041c\u0430\u0441\u0441\u0430 \u043f\u043e\u043b\u0435\u0437\u043d\u043e\u0439 \u043d\u0430\u0433\u0440\u0443\u0437\u043a\u0438", 0, 1_000_000, "\u043a\u0433");
+        return readDouble(payloadSpinner, "Масса полезной нагрузки", 0, 1_000_000, "кг");
     }
 
     public SimulationParameters buildParameters() {
         return new SimulationParameters(
-                readDouble(gravitySpinner, "g", 0.1, 30.0, "\u043c/\u0441\u00b2"),
-                readDouble(dtSpinner, "\u0428\u0430\u0433 dt", 0.01, 1.0, "\u0441"),
+                readDouble(gravitySpinner, "g", 0.1, 30.0, "м/с²"),
+                readDouble(dtSpinner, "Шаг dt", 0.01, 1.0, "с"),
                 SimulationParameters.DEFAULT_MAX_TIME,
-                readDouble(ispSpinner, "\u0422\u044f\u0433\u0430 \u043d\u0430 1 \u043a\u0433/\u0441 (Isp)", 100, 20000, "\u041d")
+                readDouble(ispSpinner, "Тяга на 1 кг/с (Isp)", 100, 20000, "Н")
         );
     }
 
@@ -148,31 +148,31 @@ public class SettingsPanel extends JPanel {
         JSpinner.DefaultEditor editor = (JSpinner.DefaultEditor) spinner.getEditor();
         String text = editor.getTextField().getText().trim();
         if (text.isEmpty()) {
-            throw new IllegalArgumentException(fieldName + ": \u043f\u043e\u043b\u0435 \u043f\u0443\u0441\u0442\u043e\u0435. \u0412\u0432\u0435\u0434\u0438\u0442\u0435 \u0447\u0438\u0441\u043b\u043e \u043e\u0442 " + format(min) + " \u0434\u043e " + format(max) + " " + unit + ".");
+            throw new IllegalArgumentException(fieldName + ": поле пустое. Введите число от " + format(min) + " до " + format(max) + " " + unit + ".");
         }
         try {
             spinner.commitEdit();
         } catch (java.text.ParseException e) {
             Number parsed = tryParseNumber(text);
             if (parsed == null) {
-                throw new IllegalArgumentException(fieldName + ": \"" + text + "\" \u043d\u0435 \u044f\u0432\u043b\u044f\u0435\u0442\u0441\u044f \u0447\u0438\u0441\u043b\u043e\u043c. \u0412\u0432\u0435\u0434\u0438\u0442\u0435 \u0447\u0438\u0441\u043b\u043e \u043e\u0442 " + format(min) + " \u0434\u043e " + format(max) + " " + unit + ".");
+                throw new IllegalArgumentException(fieldName + ": \"" + text + "\" не является числом. Введите число от " + format(min) + " до " + format(max) + " " + unit + ".");
             }
             double value = parsed.doubleValue();
             if (value < min || value > max) {
-                throw new IllegalArgumentException(fieldName + ": \u0437\u043d\u0430\u0447\u0435\u043d\u0438\u0435 " + format(value) + " \u0432\u043d\u0435 \u0434\u043e\u043f\u0443\u0441\u0442\u0438\u043c\u043e\u0433\u043e \u0434\u0438\u0430\u043f\u0430\u0437\u043e\u043d\u0430 [" + format(min) + "; " + format(max) + "] " + unit + ".");
+                throw new IllegalArgumentException(fieldName + ": значение " + format(value) + " вне допустимого диапазона [" + format(min) + "; " + format(max) + "] " + unit + ".");
             }
-            throw new IllegalArgumentException(fieldName + ": \u043d\u0435\u0432\u0435\u0440\u043d\u044b\u0439 \u0444\u043e\u0440\u043c\u0430\u0442 \u0437\u043d\u0430\u0447\u0435\u043d\u0438\u044f \"" + text + "\". \u0412\u0432\u0435\u0434\u0438\u0442\u0435 \u0447\u0438\u0441\u043b\u043e \u043e\u0442 " + format(min) + " \u0434\u043e " + format(max) + " " + unit + ".");
+            throw new IllegalArgumentException(fieldName + ": неверный формат значения \"" + text + "\". Введите число от " + format(min) + " до " + format(max) + " " + unit + ".");
         }
         Object value = spinner.getValue();
         if (!(value instanceof Number)) {
-            throw new IllegalArgumentException(fieldName + ": \u043d\u0435\u0432\u0435\u0440\u043d\u043e\u0435 \u0437\u043d\u0430\u0447\u0435\u043d\u0438\u0435. \u0412\u0432\u0435\u0434\u0438\u0442\u0435 \u0447\u0438\u0441\u043b\u043e \u043e\u0442 " + format(min) + " \u0434\u043e " + format(max) + " " + unit + ".");
+            throw new IllegalArgumentException(fieldName + ": неверное значение. Введите число от " + format(min) + " до " + format(max) + " " + unit + ".");
         }
         double result = ((Number) value).doubleValue();
         if (Double.isNaN(result) || Double.isInfinite(result)) {
-            throw new IllegalArgumentException(fieldName + ": \u0437\u043d\u0430\u0447\u0435\u043d\u0438\u0435 \u043d\u0435 \u044f\u0432\u043b\u044f\u0435\u0442\u0441\u044f \u043a\u043e\u043d\u0435\u0447\u043d\u044b\u043c \u0447\u0438\u0441\u043b\u043e\u043c. \u0412\u0432\u0435\u0434\u0438\u0442\u0435 \u0447\u0438\u0441\u043b\u043e \u043e\u0442 " + format(min) + " \u0434\u043e " + format(max) + " " + unit + ".");
+            throw new IllegalArgumentException(fieldName + ": значение не является конечным числом. Введите число от " + format(min) + " до " + format(max) + " " + unit + ".");
         }
         if (result < min || result > max) {
-            throw new IllegalArgumentException(fieldName + ": \u0437\u043d\u0430\u0447\u0435\u043d\u0438\u0435 " + format(result) + " \u0432\u043d\u0435 \u0434\u043e\u043f\u0443\u0441\u0442\u0438\u043c\u043e\u0433\u043e \u0434\u0438\u0430\u043f\u0430\u0437\u043e\u043d\u0430 [" + format(min) + "; " + format(max) + "] " + unit + ".");
+            throw new IllegalArgumentException(fieldName + ": значение " + format(result) + " вне допустимого диапазона [" + format(min) + "; " + format(max) + "] " + unit + ".");
         }
         return result;
     }

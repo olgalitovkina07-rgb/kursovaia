@@ -66,9 +66,9 @@ public class MainWindow extends JFrame implements SimulationListener {
     private final RocketView rocketView = new RocketView();
     private final GraphPanel graphPanel = new GraphPanel(trendCollector);
     private final EventsPanel eventsPanel = new EventsPanel();
-    private final javax.swing.JCheckBox showAltitudeCheck = new javax.swing.JCheckBox("\u0412\u044b\u0441\u043e\u0442\u0430", true);
-    private final javax.swing.JCheckBox showVelocityCheck = new javax.swing.JCheckBox("\u0421\u043a\u043e\u0440\u043e\u0441\u0442\u044c", true);
-    private final javax.swing.JCheckBox showMassCheck = new javax.swing.JCheckBox("\u041c\u0430\u0441\u0441\u0430", true);
+    private final javax.swing.JCheckBox showAltitudeCheck = new javax.swing.JCheckBox("Высота", true);
+    private final javax.swing.JCheckBox showVelocityCheck = new javax.swing.JCheckBox("Скорость", true);
+    private final javax.swing.JCheckBox showMassCheck = new javax.swing.JCheckBox("Масса", true);
     private final JSpinner periodSpinner = new JSpinner(new SpinnerNumberModel(0, 0, 100000, 10));
     private final List<GraphPanel> extraGraphPanels = new ArrayList<>();
     private JFrame graphsFrame;
@@ -76,16 +76,16 @@ public class MainWindow extends JFrame implements SimulationListener {
     private JFrame eventsFrame;
     private TestsWindow testsFrame;
 
-    private final JButton startButton = createButton("\u0421\u0442\u0430\u0440\u0442", new Color(46, 160, 98));
-    private final JButton pauseButton = createButton("\u041f\u0430\u0443\u0437\u0430", new Color(196, 140, 40));
-    private final JButton resumeButton = createButton("\u041f\u0440\u043e\u0434\u043e\u043b\u0436\u0438\u0442\u044c", new Color(52, 140, 219));
-    private final JButton resetButton = createButton("\u0421\u0431\u0440\u043e\u0441", new Color(120, 130, 150));
-    private final JButton benchmarkButton = createButton("\u0421\u0440\u0430\u0432\u043d\u0438\u0442\u044c JNI/Java", new Color(120, 110, 80));
+    private final JButton startButton = createButton("Старт", new Color(46, 160, 98));
+    private final JButton pauseButton = createButton("Пауза", new Color(196, 140, 40));
+    private final JButton resumeButton = createButton("Продолжить", new Color(52, 140, 219));
+    private final JButton resetButton = createButton("Сброс", new Color(120, 130, 150));
+    private final JButton benchmarkButton = createButton("Сравнить JNI/Java", new Color(120, 110, 80));
     private final JSpinner speedSpinner = new JSpinner(new SpinnerNumberModel(10.0, 0.5, 200.0, 0.5));
     private final JSpinner sampleIntervalSpinner = new JSpinner(new SpinnerNumberModel(100, 20, 5000, 20));
     private final JSpinner displayPointsSpinner = new JSpinner(new SpinnerNumberModel(300, 20, 2000, 10));
-    private final JLabel statusLabel = new JLabel("\u0413\u043e\u0442\u043e\u0432\u043e \u043a \u0437\u0430\u043f\u0443\u0441\u043a\u0443");
-    private final JLabel phaseLabel = new JLabel("\u0424\u0430\u0437\u0430: \u043e\u0436\u0438\u0434\u0430\u043d\u0438\u0435");
+    private final JLabel statusLabel = new JLabel("Готово к запуску");
+    private final JLabel phaseLabel = new JLabel("Фаза: ожидание");
 
     private SimulationParameters currentParameters = SimulationParameters.defaults();
     private long lastSampleAtMs = 0;
@@ -187,7 +187,7 @@ public class MainWindow extends JFrame implements SimulationListener {
         hintPanel.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createLineBorder(new Color(55, 72, 102)),
                 new EmptyBorder(6, 10, 6, 10)));
-        JLabel hintLabel = new JLabel("<html><span style='font-size:10px'>\u041f\u0430\u0440\u0430\u043c\u0435\u0442\u0440\u044b \u0441\u043b\u0435\u0432\u0430, \u00ab\u0421\u0442\u0430\u0440\u0442\u00bb \u2014 \u0432\u0432\u0435\u0440\u0445\u0443. \u0413\u0440\u0430\u0444\u0438\u043a\u0438/\u0442\u0435\u043b\u0435\u043c\u0435\u0442\u0440\u0438\u044f/\u0436\u0443\u0440\u043d\u0430\u043b \u2014 \u043c\u0435\u043d\u044e \u00ab\u041e\u043a\u043d\u0430\u00bb.</span></html>");
+        JLabel hintLabel = new JLabel("<html><span style='font-size:10px'>Параметры слева, «Старт» — вверху. Графики/телеметрия/журнал — меню «Окна».</span></html>");
         hintLabel.setForeground(MUTED);
         hintPanel.add(hintLabel, BorderLayout.CENTER);
         hintPanel.setMaximumSize(new Dimension(Integer.MAX_VALUE, 52));
@@ -314,11 +314,11 @@ private JPanel buildStatusBar() {
             lastSampleAtMs = 0;
             controller.reset(rocket, currentParameters);
             telemetryPanel.update(controller.getLatestState());
-            statusLabel.setText("\u041f\u0430\u0440\u0430\u043c\u0435\u0442\u0440\u044b \u043f\u0440\u0438\u043c\u0435\u043d\u0435\u043d\u044b. \u0413\u043e\u0442\u043e\u0432\u043e \u043a \u0437\u0430\u043f\u0443\u0441\u043a\u0443.");
-            phaseLabel.setText("\u0424\u0430\u0437\u0430: \u043e\u0436\u0438\u0434\u0430\u043d\u0438\u0435");
+            statusLabel.setText("Параметры применены. Готово к запуску.");
+            phaseLabel.setText("Фаза: ожидание");
             return true;
         } catch (IllegalArgumentException ex) {
-            JOptionPane.showMessageDialog(this, ex.getMessage(), "\u041e\u0448\u0438\u0431\u043a\u0430 \u043f\u0430\u0440\u0430\u043c\u0435\u0442\u0440\u043e\u0432", JOptionPane.ERROR_MESSAGE);
+            JOptionPane.showMessageDialog(this, ex.getMessage(), "Ошибка параметров", JOptionPane.ERROR_MESSAGE);
             return false;
         }
     }
@@ -331,10 +331,10 @@ private JPanel buildStatusBar() {
             Path path = chooser.getSelectedFile().toPath();
             try {
                 dataExporter.export(path);
-                eventsPanel.addMessage("CSV \u0441\u043e\u0445\u0440\u0430\u043d\u0451\u043d: " + path.getFileName());
-                statusLabel.setText("CSV \u0441\u043e\u0445\u0440\u0430\u043d\u0451\u043d: " + path.getFileName());
+                eventsPanel.addMessage("CSV сохранён: " + path.getFileName());
+                statusLabel.setText("CSV сохранён: " + path.getFileName());
             } catch (IOException ex) {
-                JOptionPane.showMessageDialog(this, "\u041d\u0435 \u0443\u0434\u0430\u043b\u043e\u0441\u044c \u0441\u043e\u0445\u0440\u0430\u043d\u0438\u0442\u044c CSV: " + ex.getMessage(), "\u041e\u0448\u0438\u0431\u043a\u0430", JOptionPane.ERROR_MESSAGE);
+                JOptionPane.showMessageDialog(this, "Не удалось сохранить CSV: " + ex.getMessage(), "Ошибка", JOptionPane.ERROR_MESSAGE);
             }
         }
     }
@@ -343,15 +343,15 @@ private JPanel buildStatusBar() {
         try {
             synchronized (recordedStates) {
                 if (recordedStates.isEmpty()) {
-                    JOptionPane.showMessageDialog(this, "\u041d\u0435\u0442 \u0434\u0430\u043d\u043d\u044b\u0445 \u0434\u043b\u044f \u0441\u043e\u0445\u0440\u0430\u043d\u0435\u043d\u0438\u044f. \u0421\u043d\u0430\u0447\u0430\u043b\u0430 \u0437\u0430\u043f\u0443\u0441\u0442\u0438\u0442\u0435 \u0441\u0438\u043c\u0443\u043b\u044f\u0446\u0438\u044e.", "\u0411\u0414", JOptionPane.INFORMATION_MESSAGE);
+                    JOptionPane.showMessageDialog(this, "Нет данных для сохранения. Сначала запустите симуляцию.", "БД", JOptionPane.INFORMATION_MESSAGE);
                     return;
                 }
                 databaseExporter.saveRun(currentParameters, new ArrayList<>(recordedStates));
             }
-            eventsPanel.addMessage("\u0420\u0435\u0437\u0443\u043b\u044c\u0442\u0430\u0442\u044b \u0441\u043e\u0445\u0440\u0430\u043d\u0435\u043d\u044b \u0432 SQLite (simulation_results.db)");
-            statusLabel.setText("\u0420\u0435\u0437\u0443\u043b\u044c\u0442\u0430\u0442\u044b \u0441\u043e\u0445\u0440\u0430\u043d\u0435\u043d\u044b \u0432 \u0411\u0414 simulation_results.db");
+            eventsPanel.addMessage("Результаты сохранены в SQLite (simulation_results.db)");
+            statusLabel.setText("Результаты сохранены в БД simulation_results.db");
         } catch (Exception ex) {
-            JOptionPane.showMessageDialog(this, "\u041d\u0435 \u0443\u0434\u0430\u043b\u043e\u0441\u044c \u0441\u043e\u0445\u0440\u0430\u043d\u0438\u0442\u044c \u0432 \u0411\u0414: " + ex.getMessage(), "\u041e\u0448\u0438\u0431\u043a\u0430 \u0411\u0414", JOptionPane.ERROR_MESSAGE);
+            JOptionPane.showMessageDialog(this, "Не удалось сохранить в БД: " + ex.getMessage(), "Ошибка БД", JOptionPane.ERROR_MESSAGE);
         }
     }
 
@@ -359,11 +359,11 @@ private JPanel buildStatusBar() {
         try {
             List<Long> runs = databaseExporter.listRuns();
             if (runs.isEmpty()) {
-                JOptionPane.showMessageDialog(this, "\u0412 \u0411\u0414 \u043d\u0435\u0442 \u0441\u043e\u0445\u0440\u0430\u043d\u0451\u043d\u043d\u044b\u0445 \u043f\u0440\u043e\u0433\u043e\u043d\u043e\u0432.", "\u0411\u0414", JOptionPane.INFORMATION_MESSAGE);
+                JOptionPane.showMessageDialog(this, "В БД нет сохранённых прогонов.", "БД", JOptionPane.INFORMATION_MESSAGE);
                 return;
             }
             String input = JOptionPane.showInputDialog(this,
-                    "\u0414\u043e\u0441\u0442\u0443\u043f\u043d\u044b\u0435 ID \u043f\u0440\u043e\u0433\u043e\u043d\u043e\u0432: " + runs + "\n\u0412\u0432\u0435\u0434\u0438\u0442\u0435 ID \u043f\u0440\u043e\u0433\u043e\u043d\u0430 \u0434\u043b\u044f \u0437\u0430\u0433\u0440\u0443\u0437\u043a\u0438:",
+                    "Доступные ID прогонов: " + runs + "\nВведите ID прогона для загрузки:",
                     String.valueOf(runs.get(runs.size() - 1)));
             if (input == null || input.isBlank()) {
                 return;
@@ -371,14 +371,14 @@ private JPanel buildStatusBar() {
             long runId = Long.parseLong(input.trim());
             List<RocketState> states = databaseExporter.loadRun(runId);
             if (states.isEmpty()) {
-                JOptionPane.showMessageDialog(this, "\u041f\u0440\u043e\u0433\u043e\u043d " + runId + " \u043d\u0435 \u0441\u043e\u0434\u0435\u0440\u0436\u0438\u0442 \u0442\u043e\u0447\u0435\u043a.", "\u0411\u0414", JOptionPane.INFORMATION_MESSAGE);
+                JOptionPane.showMessageDialog(this, "Прогон " + runId + " не содержит точек.", "БД", JOptionPane.INFORMATION_MESSAGE);
                 return;
             }
-            loadStatesAsTrend(states, "\u0411\u0414, \u043f\u0440\u043e\u0433\u043e\u043d " + runId);
+            loadStatesAsTrend(states, "БД, прогон " + runId);
         } catch (NumberFormatException ex) {
-            JOptionPane.showMessageDialog(this, "\u041d\u0435\u043a\u043e\u0440\u0440\u0435\u043a\u0442\u043d\u044b\u0439 ID \u043f\u0440\u043e\u0433\u043e\u043d\u0430.", "\u041e\u0448\u0438\u0431\u043a\u0430 \u0411\u0414", JOptionPane.ERROR_MESSAGE);
+            JOptionPane.showMessageDialog(this, "Некорректный ID прогона.", "Ошибка БД", JOptionPane.ERROR_MESSAGE);
         } catch (Exception ex) {
-            JOptionPane.showMessageDialog(this, "\u041d\u0435 \u0443\u0434\u0430\u043b\u043e\u0441\u044c \u0437\u0430\u0433\u0440\u0443\u0437\u0438\u0442\u044c \u0438\u0437 \u0411\u0414: " + ex.getMessage(), "\u041e\u0448\u0438\u0431\u043a\u0430 \u0411\u0414", JOptionPane.ERROR_MESSAGE);
+            JOptionPane.showMessageDialog(this, "Не удалось загрузить из БД: " + ex.getMessage(), "Ошибка БД", JOptionPane.ERROR_MESSAGE);
         }
     }
 
@@ -390,10 +390,10 @@ private JPanel buildStatusBar() {
             Path path = chooser.getSelectedFile().toPath();
             try {
                 TrendFile.save(path, trendCollector);
-                eventsPanel.addMessage("\u0422\u0440\u0435\u043d\u0434\u044b \u0441\u043e\u0445\u0440\u0430\u043d\u0435\u043d\u044b: " + path.getFileName());
-                statusLabel.setText("\u0422\u0440\u0435\u043d\u0434\u044b \u0441\u043e\u0445\u0440\u0430\u043d\u0435\u043d\u044b: " + path.getFileName());
+                eventsPanel.addMessage("Тренды сохранены: " + path.getFileName());
+                statusLabel.setText("Тренды сохранены: " + path.getFileName());
             } catch (IOException ex) {
-                JOptionPane.showMessageDialog(this, "\u041d\u0435 \u0443\u0434\u0430\u043b\u043e\u0441\u044c \u0441\u043e\u0445\u0440\u0430\u043d\u0438\u0442\u044c \u0442\u0440\u0435\u043d\u0434\u044b: " + ex.getMessage(), "\u041e\u0448\u0438\u0431\u043a\u0430", JOptionPane.ERROR_MESSAGE);
+                JOptionPane.showMessageDialog(this, "Не удалось сохранить тренды: " + ex.getMessage(), "Ошибка", JOptionPane.ERROR_MESSAGE);
             }
         }
     }
@@ -407,11 +407,11 @@ private JPanel buildStatusBar() {
             try {
                 TrendCollector loaded = TrendFile.load(path);
                 replaceTrendCollector(loaded);
-                eventsPanel.addMessage("\u0422\u0440\u0435\u043d\u0434\u044b \u0437\u0430\u0433\u0440\u0443\u0436\u0435\u043d\u044b: " + path.getFileName());
-                statusLabel.setText("\u0422\u0440\u0435\u043d\u0434\u044b \u0437\u0430\u0433\u0440\u0443\u0436\u0435\u043d\u044b: " + path.getFileName());
+                eventsPanel.addMessage("Тренды загружены: " + path.getFileName());
+                statusLabel.setText("Тренды загружены: " + path.getFileName());
                 graphPanel.repaint();
             } catch (Exception ex) {
-                JOptionPane.showMessageDialog(this, "\u041d\u0435 \u0443\u0434\u0430\u043b\u043e\u0441\u044c \u0437\u0430\u0433\u0440\u0443\u0437\u0438\u0442\u044c \u0442\u0440\u0435\u043d\u0434\u044b: " + ex.getMessage(), "\u041e\u0448\u0438\u0431\u043a\u0430", JOptionPane.ERROR_MESSAGE);
+                JOptionPane.showMessageDialog(this, "Не удалось загрузить тренды: " + ex.getMessage(), "Ошибка", JOptionPane.ERROR_MESSAGE);
             }
         }
     }
@@ -425,12 +425,12 @@ private JPanel buildStatusBar() {
             try {
                 List<RocketState> states = readStatesFromCsv(path);
                 if (states.isEmpty()) {
-                    JOptionPane.showMessageDialog(this, "\u0412 CSV \u043d\u0435\u0442 \u0434\u0430\u043d\u043d\u044b\u0445.", "CSV", JOptionPane.INFORMATION_MESSAGE);
+                    JOptionPane.showMessageDialog(this, "В CSV нет данных.", "CSV", JOptionPane.INFORMATION_MESSAGE);
                     return;
                 }
                 loadStatesAsTrend(states, "CSV " + path.getFileName());
             } catch (Exception ex) {
-                JOptionPane.showMessageDialog(this, "\u041d\u0435 \u0443\u0434\u0430\u043b\u043e\u0441\u044c \u0437\u0430\u0433\u0440\u0443\u0437\u0438\u0442\u044c CSV: " + ex.getMessage(), "\u041e\u0448\u0438\u0431\u043a\u0430", JOptionPane.ERROR_MESSAGE);
+                JOptionPane.showMessageDialog(this, "Не удалось загрузить CSV: " + ex.getMessage(), "Ошибка", JOptionPane.ERROR_MESSAGE);
             }
         }
     }
@@ -477,9 +477,9 @@ private JPanel buildStatusBar() {
         rocketView.updateState(last);
         graphPanel.repaint();
         rocketView.repaint();
-        eventsPanel.addMessage("\u0417\u0430\u0433\u0440\u0443\u0436\u0435\u043d\u044b \u0434\u0430\u043d\u043d\u044b\u0435: " + source + " (" + states.size() + " \u0442\u043e\u0447\u0435\u043a)");
-        statusLabel.setText("\u0417\u0430\u0433\u0440\u0443\u0436\u0435\u043d\u044b \u0434\u0430\u043d\u043d\u044b\u0435: " + source);
-        phaseLabel.setText("\u0424\u0430\u0437\u0430: \u0437\u0430\u0433\u0440\u0443\u0436\u0435\u043d\u043d\u044b\u0435 \u0434\u0430\u043d\u043d\u044b\u0435");
+        eventsPanel.addMessage("Загружены данные: " + source + " (" + states.size() + " точек)");
+        statusLabel.setText("Загружены данные: " + source);
+        phaseLabel.setText("Фаза: загруженные данные");
     }
 
     private void replaceTrendCollector(TrendCollector loaded) {
@@ -518,15 +518,15 @@ private JPanel buildStatusBar() {
         bar.setBackground(PANEL);
         bar.setBorder(BorderFactory.createLineBorder(new Color(55, 72, 102)));
 
-        javax.swing.JMenu windows = new javax.swing.JMenu("\u041e\u043a\u043d\u0430");
+        javax.swing.JMenu windows = new javax.swing.JMenu("Окна");
         windows.setForeground(TEXT);
-        javax.swing.JMenuItem graphsItem = new javax.swing.JMenuItem("\u0413\u0440\u0430\u0444\u0438\u043a\u0438...");
-        javax.swing.JMenuItem telemetryItem = new javax.swing.JMenuItem("\u0422\u0435\u043b\u0435\u043c\u0435\u0442\u0440\u0438\u044f...");
-        javax.swing.JMenuItem eventsItem = new javax.swing.JMenuItem("\u0416\u0443\u0440\u043d\u0430\u043b \u0441\u043e\u0431\u044b\u0442\u0438\u0439...");
+        javax.swing.JMenuItem graphsItem = new javax.swing.JMenuItem("Графики...");
+        javax.swing.JMenuItem telemetryItem = new javax.swing.JMenuItem("Телеметрия...");
+        javax.swing.JMenuItem eventsItem = new javax.swing.JMenuItem("Журнал событий...");
         graphsItem.addActionListener(e -> openGraphsWindow());
         telemetryItem.addActionListener(e -> openTelemetryWindow());
         eventsItem.addActionListener(e -> openEventsWindow());
-        javax.swing.JMenuItem testsItem = new javax.swing.JMenuItem("\u0422\u0435\u0441\u0442\u0438\u0440\u043e\u0432\u0430\u043d\u0438\u0435 \u0438 JNI...");
+        javax.swing.JMenuItem testsItem = new javax.swing.JMenuItem("Тестирование и JNI...");
         testsItem.addActionListener(e -> openTestsWindow());
         windows.add(graphsItem);
         windows.add(telemetryItem);
@@ -534,14 +534,14 @@ private JPanel buildStatusBar() {
         windows.addSeparator();
         windows.add(testsItem);
 
-        javax.swing.JMenu data = new javax.swing.JMenu("\u0414\u0430\u043d\u043d\u044b\u0435");
+        javax.swing.JMenu data = new javax.swing.JMenu("Данные");
         data.setForeground(TEXT);
-        javax.swing.JMenuItem saveCsv = new javax.swing.JMenuItem("\u0421\u043e\u0445\u0440\u0430\u043d\u0438\u0442\u044c CSV...");
-        javax.swing.JMenuItem loadCsv = new javax.swing.JMenuItem("\u0417\u0430\u0433\u0440\u0443\u0437\u0438\u0442\u044c CSV...");
-        javax.swing.JMenuItem saveDb = new javax.swing.JMenuItem("\u0421\u043e\u0445\u0440\u0430\u043d\u0438\u0442\u044c \u0432 \u0411\u0414...");
-        javax.swing.JMenuItem loadDb = new javax.swing.JMenuItem("\u0417\u0430\u0433\u0440\u0443\u0437\u0438\u0442\u044c \u0438\u0437 \u0411\u0414...");
-        javax.swing.JMenuItem saveTrend = new javax.swing.JMenuItem("\u0421\u043e\u0445\u0440\u0430\u043d\u0438\u0442\u044c \u0442\u0440\u0435\u043d\u0434\u044b (bin)...");
-        javax.swing.JMenuItem loadTrend = new javax.swing.JMenuItem("\u0417\u0430\u0433\u0440\u0443\u0437\u0438\u0442\u044c \u0442\u0440\u0435\u043d\u0434\u044b (bin)...");
+        javax.swing.JMenuItem saveCsv = new javax.swing.JMenuItem("Сохранить CSV...");
+        javax.swing.JMenuItem loadCsv = new javax.swing.JMenuItem("Загрузить CSV...");
+        javax.swing.JMenuItem saveDb = new javax.swing.JMenuItem("Сохранить в БД...");
+        javax.swing.JMenuItem loadDb = new javax.swing.JMenuItem("Загрузить из БД...");
+        javax.swing.JMenuItem saveTrend = new javax.swing.JMenuItem("Сохранить тренды (bin)...");
+        javax.swing.JMenuItem loadTrend = new javax.swing.JMenuItem("Загрузить тренды (bin)...");
         saveCsv.addActionListener(e -> saveCsv());
         loadCsv.addActionListener(e -> loadCsv());
         saveDb.addActionListener(e -> saveDb());
@@ -557,10 +557,10 @@ private JPanel buildStatusBar() {
         data.add(saveTrend);
         data.add(loadTrend);
 
-        javax.swing.JMenu tools = new javax.swing.JMenu("\u0418\u043d\u0441\u0442\u0440\u0443\u043c\u0435\u043d\u0442\u044b");
+        javax.swing.JMenu tools = new javax.swing.JMenu("Инструменты");
         tools.setForeground(TEXT);
-        javax.swing.JMenuItem bench = new javax.swing.JMenuItem("\u0421\u0440\u0430\u0432\u043d\u0438\u0442\u044c JNI/Java...");
-        javax.swing.JMenuItem testsTool = new javax.swing.JMenuItem("\u041e\u0442\u043a\u0440\u044b\u0442\u044c \u043e\u043a\u043d\u043e \u0442\u0435\u0441\u0442\u043e\u0432...");
+        javax.swing.JMenuItem bench = new javax.swing.JMenuItem("Сравнить JNI/Java...");
+        javax.swing.JMenuItem testsTool = new javax.swing.JMenuItem("Открыть окно тестов...");
         bench.addActionListener(e -> runBenchmark());
         testsTool.addActionListener(e -> openTestsWindow());
         tools.add(bench);
@@ -744,13 +744,13 @@ private JPanel buildStatusBar() {
                     shown++;
                 }
             }
-            status.setText((q.isEmpty() ? "\u0417\u0430\u043f\u0438\u0441\u0435\u0439 \u0432 \u0436\u0443\u0440\u043d\u0430\u043b\u0435: " : "\u0424\u0438\u043b\u044c\u0442\u0440: " + q + ", \u043f\u043e\u043a\u0430\u0437\u0430\u043d\u043e: ") + shown);
+            status.setText((q.isEmpty() ? "Записей в журнале: " : "Фильтр: " + q + ", показано: ") + shown);
         };
         clear.addActionListener(e -> { sourceMessages.clear(); render.run(); });
         applyFilter.addActionListener(e -> render.run());
         filter.addActionListener(e -> render.run());
         showAll.addActionListener(e -> { filter.setText(""); render.run(); });
-        autoScroll.addActionListener(e -> { panel.setAutoScroll(autoScroll.isSelected()); status.setText(autoScroll.isSelected() ? "\u0410\u0432\u0442\u043e\u043f\u0440\u043e\u043a\u0440\u0443\u0442\u043a\u0430 \u0432\u043a\u043b\u044e\u0447\u0435\u043d\u0430" : "\u0410\u0432\u0442\u043e\u043f\u0440\u043e\u043a\u0440\u0443\u0442\u043a\u0430 \u0432\u044b\u043a\u043b\u044e\u0447\u0435\u043d\u0430"); });
+        autoScroll.addActionListener(e -> { panel.setAutoScroll(autoScroll.isSelected()); status.setText(autoScroll.isSelected() ? "Автопрокрутка включена" : "Автопрокрутка выключена"); });
         render.run();
 
         JPanel controls = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 4));

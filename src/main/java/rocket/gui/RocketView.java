@@ -322,7 +322,7 @@ public class RocketView extends JPanel {
             }
 
             g2.setFont(getFont().deriveFont(Font.PLAIN, 11f));
-            String status = state == null ? "\u0421\u0442\u0430\u0440\u0442" : (separated ? "\u043e\u0442\u0434\u0435\u043b\u0435\u043d\u0430" : (active ? "\u0430\u043a\u0442\u0438\u0432\u043d\u0430" : "\u043e\u0436\u0438\u0434\u0430\u0435\u0442"));
+            String status = state == null ? "Старт" : (separated ? "отделена" : (active ? "активна" : "ожидает"));
             g2.setColor(separated ? new Color(205, 210, 220) : new Color(240, 246, 255));
             int statusY = (i == 2) ? y + 56 : y + 38;
             g2.drawString(status, centerX - g2.getFontMetrics().stringWidth(status) / 2, statusY);
@@ -376,9 +376,9 @@ public class RocketView extends JPanel {
     private void paintHud(Graphics2D g2, int w, int h) {
         g2.setColor(TEXT);
         g2.setFont(getFont().deriveFont(Font.BOLD, 14f));
-        String alt = state == null ? "\u0412\u044b\u0441\u043e\u0442\u0430: 0 \u043c" : String.format("\u0412\u044b\u0441\u043e\u0442\u0430: %.1f \u043c", state.getAltitude());
-        String vel = state == null ? "\u0421\u043a\u043e\u0440\u043e\u0441\u0442\u044c: 0 \u043c/\u0441" : String.format("\u0421\u043a\u043e\u0440\u043e\u0441\u0442\u044c: %.1f \u043c/\u0441", state.getVelocity());
-        String st = state == null ? "\u041e\u0441\u0442\u0430\u043b\u043e\u0441\u044c \u0441\u0442\u0443\u043f\u0435\u043d\u0435\u0439: 3" : "\u041e\u0441\u0442\u0430\u043b\u043e\u0441\u044c \u0441\u0442\u0443\u043f\u0435\u043d\u0435\u0439: " + state.getStagesLeft();
+        String alt = state == null ? "Высота: 0 м" : String.format("Высота: %.1f м", state.getAltitude());
+        String vel = state == null ? "Скорость: 0 м/с" : String.format("Скорость: %.1f м/с", state.getVelocity());
+        String st = state == null ? "Осталось ступеней: 3" : "Осталось ступеней: " + state.getStagesLeft();
         g2.drawString(alt, 16, 28);
         g2.drawString(vel, 16, 48);
         g2.setFont(getFont().deriveFont(Font.PLAIN, 12f));
