@@ -3,7 +3,7 @@ package rocket.model;
 public class SimulationParameters {
     public static final double DEFAULT_G = 9.80665;
     public static final double DEFAULT_DT = 0.05;
-    public static final double DEFAULT_MAX_TIME = 600.0;
+    public static final double DEFAULT_MAX_TIME = 1000.0;
     public static final double DEFAULT_SPECIFIC_IMPULSE = 3000.0;
 
     private final double gravity;
@@ -17,7 +17,7 @@ public class SimulationParameters {
 
     public SimulationParameters(double gravity, double timeStep, double maxTime, double specificImpulse) {
         if (gravity <= 0) {
-            throw new IllegalArgumentException("g должна быть > 0 м/с² (сейчас: " + gravity + ")");
+            throw new IllegalArgumentException("g должно быть > 0 м/с² (сейчас: " + gravity + ")");
         }
         if (timeStep <= 0) {
             throw new IllegalArgumentException("Шаг времени dt должен быть > 0 с (сейчас: " + timeStep + ")");
@@ -57,3 +57,4 @@ public class SimulationParameters {
         return thrustNewtons / specificImpulse;
     }
 }
+

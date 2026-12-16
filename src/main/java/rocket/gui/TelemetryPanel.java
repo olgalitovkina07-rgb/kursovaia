@@ -38,7 +38,6 @@ public class TelemetryPanel extends JPanel {
     private final Map<String, JLabel> valueLabels = new LinkedHashMap<>();
     private final JPanel cardsPanel = new JPanel(new GridLayout(0, 2, 8, 8));
     private final JComboBox<String> metricSelector = new JComboBox<>();
-    private final List<String> availableMetrics = new ArrayList<>();
     private JPanel draggedCard;
 
     public TelemetryPanel() {
@@ -48,6 +47,7 @@ public class TelemetryPanel extends JPanel {
         styleTitledBorder(this, TEXT, getFont().deriveFont(Font.BOLD, 13f));
         setLayout(new BorderLayout(6, 6));
 
+        List<String> availableMetrics = new ArrayList<>();
         availableMetrics.add("Время");
         availableMetrics.add("Высота");
         availableMetrics.add("Скорость");
@@ -262,8 +262,7 @@ public class TelemetryPanel extends JPanel {
             TitledBorder tb = null;
             if (inside instanceof TitledBorder) tb = (TitledBorder) inside;
             if (outside instanceof TitledBorder) tb = (TitledBorder) outside;
-            if (inside instanceof CompoundBorder) {
-                CompoundBorder cb2 = (CompoundBorder) inside;
+            if (inside instanceof CompoundBorder cb2) {
                 if (cb2.getInsideBorder() instanceof TitledBorder) tb = (TitledBorder) cb2.getInsideBorder();
                 if (cb2.getOutsideBorder() instanceof TitledBorder) tb = (TitledBorder) cb2.getOutsideBorder();
             }

@@ -18,7 +18,6 @@ import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 
 public class GraphPanel extends JPanel {
@@ -42,7 +41,6 @@ public class GraphPanel extends JPanel {
         public double getTime() { return time; }
         public double getAltitude() { return altitude; }
         public double getVelocity() { return velocity; }
-        public double getMass() { return mass; }
     }
 
     private static final Color BG = new Color(24, 32, 48);
@@ -75,10 +73,6 @@ public class GraphPanel extends JPanel {
         styleTitledBorder(this, TEXT, getFont().deriveFont(Font.BOLD, 13f));
     }
 
-    public void acceptData(double time, double altitude, double velocity, double mass) {
-        addValue(time, altitude, velocity, mass);
-    }
-
     public void addValue(double time, double altitude, double velocity, double mass) {
         TrendSample sample = new TrendSample(time, altitude, velocity, mass);
         synchronized (accumulatedData) {
@@ -93,39 +87,11 @@ public class GraphPanel extends JPanel {
         }
         repaint();
     }
-
-    public List<TrendSample> getAccumulatedData() {
-        synchronized (accumulatedData) {
-            return Collections.unmodifiableList(new ArrayList<>(accumulatedData));
-        }
-    }
-
-    public List<TrendSample> getLastNPoints(int n) {
-        synchronized (accumulatedData) {
-            int count = Math.max(0, Math.min(n, accumulatedData.size()));
-            return Collections.unmodifiableList(new ArrayList<>(accumulatedData.subList(accumulatedData.size() - count, accumulatedData.size())));
-        }
-    }
-
     public void clearData() {
         synchronized (accumulatedData) {
             accumulatedData.clear();
         }
         collector.clear();
-        repaint();
-    }
-
-    public TrendCollector getCollector() {
-        return collector;
-    }
-
-    public void setMaxPoints(int maxPoints) {
-        this.maxPoints = Math.max(10, maxPoints);
-        synchronized (accumulatedData) {
-            if (accumulatedData.size() > this.maxPoints) {
-                accumulatedData.subList(0, accumulatedData.size() - this.maxPoints).clear();
-            }
-        }
         repaint();
     }
 
@@ -144,10 +110,6 @@ public class GraphPanel extends JPanel {
     public void setDisplayLastN(int displayLastN) {
         this.displayLastN = Math.max(10, displayLastN);
         repaint();
-    }
-
-    public int getDisplayLastN() {
-        return displayLastN;
     }
 
     @Override

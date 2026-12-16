@@ -364,7 +364,7 @@ private JPanel buildStatusBar() {
             }
             String input = JOptionPane.showInputDialog(this,
                     "Доступные ID прогонов: " + runs + "\nВведите ID прогона для загрузки:",
-                    String.valueOf(runs.get(runs.size() - 1)));
+                    String.valueOf(runs.getLast()));
             if (input == null || input.isBlank()) {
                 return;
             }
@@ -472,7 +472,7 @@ private JPanel buildStatusBar() {
             recordedStates.clear();
             recordedStates.addAll(states);
         }
-        RocketState last = states.get(states.size() - 1);
+        RocketState last = states.getLast();
         telemetryPanel.update(last);
         rocketView.updateState(last);
         graphPanel.repaint();

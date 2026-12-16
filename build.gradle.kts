@@ -37,5 +37,7 @@ tasks.withType<JavaExec> {
 
 tasks.test {
     useJUnitPlatform()
-    jvmArgs("--enable-native-access=ALL-UNNAMED")
+    maxParallelForks = 1
+    maxHeapSize = "128m"
+    jvmArgs("--enable-native-access=ALL-UNNAMED", "-XX:+UseSerialGC", "-XX:TieredStopAtLevel=1")
 }

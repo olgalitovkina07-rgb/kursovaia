@@ -10,7 +10,6 @@ import javax.swing.border.TitledBorder;
 import javax.swing.border.CompoundBorder;
 import javax.swing.JComponent;
 import javax.swing.border.Border;
-import java.awt.AlphaComposite;
 import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Dimension;
@@ -33,10 +32,8 @@ public class RocketView extends JPanel {
     private static final Color TEXT = new Color(230, 238, 248);
 
     private RocketState state;
-    private List<RocketStage> stages = new ArrayList<>();
     private final List<Particle> particles = new ArrayList<>();
     private final Random random = new Random(1);
-    private final Timer animTimer;
     private int tick = 0;
     private double displayedAltitude = 0.0;
     private double cameraAltitude = 0.0;
@@ -71,12 +68,11 @@ public class RocketView extends JPanel {
                 BorderFactory.createLineBorder(new Color(55, 72, 102)),
                 BorderFactory.createTitledBorder(BorderFactory.createEmptyBorder(4, 4, 4, 4), "Визуализация полёта")));
         styleTitledBorder(this, TEXT, getFont().deriveFont(Font.BOLD, 13f));
-        animTimer = new Timer(40, e -> onAnimTick());
+        Timer animTimer = new Timer(40, e -> onAnimTick());
         animTimer.start();
     }
 
     public void setStages(List<RocketStage> stages) {
-        this.stages = new ArrayList<>(stages);
         repaint();
     }
 
@@ -164,7 +160,6 @@ public class RocketView extends JPanel {
 
         int centerX = w / 2;
         int groundY = h - 72;
-        int rocketHeight = 270;
         double rise = Math.min(displayedAltitude / 6000.0, 1.0);
         int lift = (int) (rise * Math.max(80, h * 0.28));
         int rocketBaseY = groundY - 10 - lift;
@@ -177,7 +172,7 @@ public class RocketView extends JPanel {
         paintParticles(g2, centerX, rocketBaseY, flying);
 
         // rocket
-        paintRocket(g2, centerX, rocketBaseY, rocketHeight, flying);
+        paintRocket(g2, centerX, rocketBaseY, flying);
 
         // altitude scale / hud
         paintHud(g2, w, h);
@@ -265,7 +260,7 @@ public class RocketView extends JPanel {
         }
     }
 
-    private void paintRocket(Graphics2D g2, int centerX, int baseY, int totalHeight, boolean flying) {
+    private void paintRocket(Graphics2D g2, int centerX, int baseY, boolean flying) {
         int stageHeight = 72;
         int stageWidth = 86;
         int bodyX = centerX - stageWidth / 2;
